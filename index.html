@@ -943,7 +943,7 @@
         title: 'THE VELVET SUITE',
         short: 'Velvet Suite',
         accent: '#6d162a',
-        glow: '#d97a54',
+        glow: '#f06c8e',
         msgPos: 'pos-top-left',
         opening: {
           label: 'Realm 01 · Slow Tease',
@@ -972,7 +972,7 @@
         title: 'THE FORBIDDEN GARDEN',
         short: 'Forbidden Garden',
         accent: '#154434',
-        glow: '#9ed1bf',
+        glow: '#5ee6b5',
         msgPos: 'pos-bottom',
         opening: {
           label: 'Realm 02 · Caught in the Act',
@@ -996,7 +996,7 @@
         title: 'MIDNIGHT INDULGENCE',
         short: 'Midnight Indulgence',
         accent: '#1b3a44',
-        glow: '#d89b60',
+        glow: '#5bd5e8',
         msgPos: 'pos-right',
         opening: {
           label: 'Realm 03 · Pure Skin',
@@ -1025,7 +1025,7 @@
         title: 'THE MIDNIGHT BALLROOM',
         short: 'Midnight Ballroom',
         accent: '#7a5d2d',
-        glow: '#f3d49b',
+        glow: '#f7d98b',
         msgPos: 'pos-top-left',
         opening: {
           label: 'Realm 04 · Stolen Moment',
@@ -1049,7 +1049,7 @@
         title: 'THE SECRET LIBRARY',
         short: 'Secret Library',
         accent: '#542d1a',
-        glow: '#e48d46',
+        glow: '#f29b4b',
         msgPos: 'pos-right',
         opening: {
           label: 'Realm 05 · Dirty Mind',
@@ -1073,7 +1073,7 @@
         title: 'THE MOONLIT SANCTUARY',
         short: 'Moonlit Sanctuary',
         accent: '#1a2747',
-        glow: '#bed6fb',
+        glow: '#a6c8ff',
         msgPos: 'pos-bottom',
         opening: {
           label: 'Realm 06 · Bare Truth',
@@ -1097,7 +1097,7 @@
         title: 'THE LANGUAGE OF DESIRE',
         short: 'Language of Desire',
         accent: '#610d20',
-        glow: '#e85b6a',
+        glow: '#ff4f7a',
         msgPos: 'pos-top-left',
         opening: {
           label: 'Realm 07 · Unfiltered',
@@ -1126,7 +1126,7 @@
         title: 'AFTER DARK',
         short: 'After Dark',
         accent: '#1f1c2e',
-        glow: '#e9b267',
+        glow: '#c89cff',
         msgPos: 'pos-top-left',
         opening: {
           label: 'Realm 08 · 3 AM',
@@ -2299,21 +2299,57 @@
         const root = new THREE.Group();
         const gold = mf.materials.gold;
         const brass = mf.materials.brass;
-        const iron = new THREE.MeshStandardMaterial({ color: 0x161418, roughness: 0.45, metalness: 0.85 });
+        const iron = new THREE.MeshStandardMaterial({ color: 0x1e4d3b, roughness: 0.42, metalness: 0.72, emissive: 0x061a12, emissiveIntensity: 0.25 });
 
-        // Distinct leaf material per realm
+        // Distinct high-contrast leaf & inset material per realm
         let leafMat = mf.materials.darkWood;
+        let insetUpMat = null;
+        let insetLowMat = null;
         let glassPane = false;
         let lattice = false;
         let velvet = false;
-        if (index === 0) { leafMat = mf.materials.burgundyVelvet; velvet = true; } // Velvet Suite
-        else if (index === 1) { leafMat = iron; glassPane = true; } // Forbidden Garden
-        else if (index === 2) { leafMat = new THREE.MeshStandardMaterial({ color: 0x13333d, roughness: 0.42, metalness: 0.35 }); glassPane = true; } // Midnight Indulgence
-        else if (index === 3) { leafMat = mf.materials.ivoryMarble; glassPane = true; } // Midnight Ballroom
-        else if (index === 4) { leafMat = mf.materials.darkWood; } // Secret Library
-        else if (index === 5) { leafMat = mf.materials.ivoryMarble; lattice = true; } // Moonlit Sanctuary
-        else if (index === 6) { leafMat = mf.materials.obsidian; velvet = true; } // Language of Desire
-        else if (index === 7) { leafMat = new THREE.MeshPhysicalMaterial({ color: 0x171a26, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.72 }); glassPane = true; } // After Dark
+        if (index === 0) {
+          // Realm I: Deep Crimson Rose Velvet
+          leafMat = new THREE.MeshPhysicalMaterial({ color: 0x7a142d, roughness: 0.65, metalness: 0.08, normalMap: mf.textures.velvetNormal, clearcoat: 0.22, emissive: 0x1f030b, emissiveIntensity: 0.22 });
+          insetUpMat = new THREE.MeshPhysicalMaterial({ color: 0xa81e3f, roughness: 0.28, metalness: 0.22, clearcoat: 0.55 });
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x4b0b1d, roughness: 0.78 });
+          velvet = true;
+        } else if (index === 1) {
+          // Realm II: Emerald Verdigris Wrought Iron
+          leafMat = iron;
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x153a2d, roughness: 0.48, metalness: 0.55 });
+          glassPane = true;
+        } else if (index === 2) {
+          // Realm III: Aegean Deep Teal
+          leafMat = new THREE.MeshStandardMaterial({ color: 0x1d6878, roughness: 0.34, metalness: 0.38, emissive: 0x052229, emissiveIntensity: 0.28 });
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x124754, roughness: 0.38, metalness: 0.32 });
+          glassPane = true;
+        } else if (index === 3) {
+          // Realm IV: Champagne Ivory Marble
+          leafMat = mf.materials.ivoryMarble;
+          glassPane = true;
+        } else if (index === 4) {
+          // Realm V: Warm Cognac Mahogany
+          leafMat = new THREE.MeshStandardMaterial({ color: 0x5c311b, normalMap: mf.textures.woodNormal, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.38, metalness: 0.16, emissive: 0x1c0d05, emissiveIntensity: 0.22 });
+          insetUpMat = new THREE.MeshStandardMaterial({ color: 0x733c20, normalMap: mf.textures.woodNormal, roughness: 0.35, metalness: 0.15 });
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x3e1f10, normalMap: mf.textures.woodNormal, roughness: 0.42, metalness: 0.14 });
+        } else if (index === 5) {
+          // Realm VI: Celestial Silver-Blue Marble
+          leafMat = new THREE.MeshStandardMaterial({ color: 0x4a628a, normalMap: mf.textures.marbleNormal, roughness: 0.28, metalness: 0.32, emissive: 0x0f1c33, emissiveIntensity: 0.3 });
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x33486b, normalMap: mf.textures.marbleNormal, roughness: 0.32, metalness: 0.28 });
+          lattice = true;
+        } else if (index === 6) {
+          // Realm VII: Glossy Lacquered Ruby-Plum
+          leafMat = new THREE.MeshPhysicalMaterial({ color: 0x3f0b2e, roughness: 0.22, metalness: 0.48, clearcoat: 0.7, emissive: 0x1c0416, emissiveIntensity: 0.32 });
+          insetUpMat = new THREE.MeshPhysicalMaterial({ color: 0x78144a, roughness: 0.26, metalness: 0.3, clearcoat: 0.6 });
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x2a0720, roughness: 0.4, metalness: 0.35 });
+          velvet = true;
+        } else if (index === 7) {
+          // Realm VIII: Smoked Twilight Indigo Glass & Steel
+          leafMat = new THREE.MeshPhysicalMaterial({ color: 0x2b3363, roughness: 0.16, metalness: 0.42, transparent: true, opacity: 0.78, emissive: 0x10132e, emissiveIntensity: 0.32 });
+          insetLowMat = new THREE.MeshStandardMaterial({ color: 0x1e2447, roughness: 0.28, metalness: 0.46 });
+          glassPane = true;
+        }
 
         const doorH = 3.82;
         const leafW = 1.62;
@@ -2360,7 +2396,7 @@
               pivot.add(bar);
             }
           } else {
-            const upPanel = SculptedBuilder.roundedBox(leafW - 0.42, 1.85, 0.08, 0.025, 2, velvet ? mf.materials.silk : leafMat);
+            const upPanel = SculptedBuilder.roundedBox(leafW - 0.42, 1.85, 0.08, 0.025, 2, insetUpMat || (velvet ? mf.materials.silk : leafMat));
             upPanel.position.set(dir * leafW / 2, 2.6, 0.08);
             const upTrim = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.34, 1.93, 0.04), gold);
             upTrim.position.set(dir * leafW / 2, 2.6, 0.06);
@@ -2370,7 +2406,7 @@
           // Lower carved raised panel
           const lowTrim = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.34, 1.06, 0.04), gold);
           lowTrim.position.set(dir * leafW / 2, 0.82, 0.06);
-          const lowPanel = SculptedBuilder.roundedBox(leafW - 0.44, 0.96, 0.08, 0.025, 2, velvet ? mf.materials.deepBurgundy : leafMat);
+          const lowPanel = SculptedBuilder.roundedBox(leafW - 0.44, 0.96, 0.08, 0.025, 2, insetLowMat || (velvet ? mf.materials.deepBurgundy : leafMat));
           lowPanel.position.set(dir * leafW / 2, 0.82, 0.08);
           pivot.add(lowTrim, lowPanel);
 
@@ -2789,6 +2825,14 @@
       }
       addDragDelta(dx, dy) { if (!this.dragEnabled) return; this.velYaw -= dx * 0.0024; this.velPitch -= dy * 0.0017; }
       resetLookOffsets() { this.userYaw = 0; this.userPitch = 0; this.velYaw = 0; this.velPitch = 0; }
+      setChamberYawImmediate(yaw = 0) {
+        this.userYaw = yaw; this.userPitch = 0; this.velYaw = 0; this.velPitch = 0;
+        this.transitioning = false;
+        this.camera.position.set(Math.sin(yaw) * 1.85, 2.62, Math.cos(yaw) * 1.85);
+        this.currentLook.set(-Math.sin(yaw) * 12, 2.6, -Math.cos(yaw) * 12);
+        this.targetLook.copy(this.currentLook);
+        this.camera.lookAt(this.currentLook);
+      }
       update(dt, elapsed) {
         this.userYaw += this.velYaw; this.userPitch = Easing.clamp(this.userPitch + this.velPitch, -0.35, 0.42);
         this.velYaw *= Math.pow(0.06, dt); this.velPitch *= Math.pow(0.06, dt);
@@ -3037,7 +3081,8 @@
         this._enterTimer = null;
         this.ctx.cameraDirector.dragEnabled = true;
         this.ctx.cameraDirector.orbitMode = 'chamber';
-        this.ctx.cameraDirector.resetLookOffsets();
+        const savedYaw = typeof this.ctx.getLastChamberYaw === 'function' ? this.ctx.getLastChamberYaw() : 0;
+        this.ctx.cameraDirector.setChamberYawImmediate(savedYaw);
         this.ctx.setActions([{ label: 'Open Sealed Letter', onClick: () => this.ctx.openSealedLetter() }]);
       }
       exit() {
@@ -3066,6 +3111,9 @@
           this.enteringDoor = true;
           const entry = hit.userData.entry;
           entry.opening = true;
+          if (typeof this.ctx.setLastChamberYaw === 'function') {
+            this.ctx.setLastChamberYaw(-Math.PI / 2 - entry.angle);
+          }
           this.ctx.audio.playSoftChime(293.66);
           this.ctx.cameraDirector.dragEnabled = false;
           const dist = 7.4;
@@ -3793,16 +3841,23 @@
           fill.style.width = '68%'; status.textContent = 'Lighting the Candles';
           this.audio = new AudioManager(); this.messageManager = new MessageRevealManager(); this.secretLetter = new SecretLetter(this.audio);
           this.visitedRealms = new Set();
+          this.lastChamberYaw = 0;
           const openSealedLetter = () => this.secretLetter.open(null, this.visitedRealms.size);
           this._openSealedLetter = openSealedLetter;
           const shared = {
             matFactory: this.matFactory, perf: this.perf, cameraDirector: this.cameraDirector,
             messageManager: this.messageManager, audio: this.audio, secretLetter: this.secretLetter,
             openSealedLetter,
+            getLastChamberYaw: () => this.lastChamberYaw,
+            setLastChamberYaw: (y) => { this.lastChamberYaw = y; },
             toast: (m) => this.showToast(m), setActions: (l) => this.setActions(l),
             enterWorld: (id) => this.sceneManager.switchTo(id),
             onSceneChanged: (id, obj) => {
-              if (id !== 'intro' && id !== 'chamber') this.visitedRealms.add(id);
+              if (id !== 'intro' && id !== 'chamber') {
+                this.visitedRealms.add(id);
+                const wIdx = WORLD_META.findIndex((w) => w.id === id);
+                if (wIdx >= 0) this.lastChamberYaw = (wIdx * Math.PI) / 4;
+              }
               this.interaction.setTargets(obj.interactables);
               this.doorLabel.classList.remove('visible');
               document.querySelectorAll('.world-nav-item').forEach((b) => b.classList.toggle('active', b.dataset.worldId === id));
