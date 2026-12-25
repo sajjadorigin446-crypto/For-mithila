@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MITHILA — The Private World</title>
+  <title>MITHILA<>MAMUN - The Private World</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
   <style>
     :root {
       --obsidian: #050405;
@@ -289,9 +294,9 @@
       height: 38px;
       min-width: 38px;
       padding: 0 14px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 7, 11, 0.82);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       border: 1px solid var(--glass-border);
       color: var(--champagne);
       font-family: var(--sans-ui);
@@ -348,9 +353,9 @@
       opacity: 0;
       transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       padding: 12px 24px;
-      background: rgba(8, 5, 8, 0.74);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(8, 5, 8, 0.86);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       border: 1px solid rgba(201, 168, 106, 0.38);
       max-width: 88vw;
     }
@@ -459,8 +464,8 @@
       background: linear-gradient(155deg, rgba(16, 6, 11, 0.84), rgba(6, 4, 6, 0.68));
       border-top: 1px solid rgba(201, 168, 106, 0.42);
       border-bottom: 1px solid rgba(200, 42, 73, 0.34);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       box-shadow: 0 24px 68px rgba(0, 0, 0, 0.72);
     }
 
@@ -811,6 +816,7 @@
   </style>
 </head>
 <body>
+  <audio id="bg-music" src="./music.mp3" loop preload="auto" playsinline></audio>
   <div id="webgl-container" aria-label="Mithila 3D Private World"></div>
   <div id="vignette"></div>
   <div id="transition-veil"></div>
@@ -919,7 +925,8 @@
   <div id="error-fallback">
     <div>
       <h2 style="font-family:var(--serif-display);letter-spacing:0.25em;color:var(--champagne);margin-bottom:14px;">MITHILA</h2>
-      <p style="font-size:1.1rem;max-width:420px;line-height:1.6;">Unable to initialize 3D WebGL rendering on this device. Please try a modern browser with hardware acceleration enabled.</p>
+      <p id="error-msg" style="font-size:1.05rem;max-width:420px;line-height:1.6;margin-bottom:18px;">Unable to initialize 3D WebGL rendering on this device. If you opened this inside WhatsApp/Messenger, please open it in Chrome or Safari.</p>
+      <button type="button" onclick="location.reload()" style="padding:10px 26px;background:transparent;border:1px solid rgba(201,168,106,0.55);color:#e8d4ad;font-family:var(--sans-ui);font-size:0.62rem;letter-spacing:0.24em;text-transform:uppercase;cursor:pointer;">Reload Experience</button>
     </div>
   </div>
 
@@ -939,19 +946,24 @@
         glow: '#d97a54',
         msgPos: 'pos-top-left',
         opening: {
-          label: 'Realm 01 · Unhurried Heat',
+          label: 'Realm 01 · Slow Tease',
           title: 'The Velvet Suite',
-          body: '“Lock the door. Slip out of your patience and crawl closer—I’ve spent all night imagining the sound of your breath breaking against my mouth while the candles burn down to nothing.”'
+          body: '“Leave the door half-open. I want you looking straight at me the second you decide how much trouble you’re inviting in tonight.”'
         },
         interaction: {
-          label: 'No Lights Left',
-          title: 'Skin & Candlelight',
-          body: 'Dim the room until there’s nothing left to hide behind—only warmth, slow hands, and the quiet moan you’re trying not to swallow.'
+          label: 'No Patience Left',
+          title: 'Closer',
+          body: '“Good. Stop standing across the room like we have all night. Let me feel how fast your pulse moves before I say another word.”'
+        },
+        waitReply: {
+          label: 'Your Game',
+          title: 'Make Me Wait',
+          body: '“Fine—keep your distance for one more minute. Just don’t act surprised when the quiet breaks and I stop asking politely.”'
         },
         hidden: {
           label: 'On the Silk',
-          title: 'Unfinished Dare',
-          body: 'Pull the silk tighter. Tonight isn’t meant to end cleanly.'
+          title: 'Unfinished',
+          body: '“Take your time. I like watching you lose your nerve slowly.”'
         }
       },
       {
@@ -963,19 +975,19 @@
         glow: '#9ed1bf',
         msgPos: 'pos-bottom',
         opening: {
-          label: 'Realm 02 · Wet Midnight',
+          label: 'Realm 02 · Caught in the Act',
           title: 'The Forbidden Garden',
-          body: '“Let the moonlight catch the curve of your collarbone while I press you back against the cold stone. Everything forbidden tastes twice as addictive when it’s taken slowly in the dark.”'
+          body: '“One step past the iron gate and anyone could see us. Funny how that only makes you lean closer into my coat.”'
         },
         interaction: {
-          label: 'Thorns & Teeth',
-          title: 'Crimson Falling',
-          body: 'Don’t rush it. Make me wait a second longer and see how quickly patience turns into hunger.'
+          label: 'Quiet Urgency',
+          title: 'Against the Stone',
+          body: '“Keep your voice low. Nothing ruins a good secret faster than getting caught before I’m done with you.”'
         },
         hidden: {
           label: 'By the Fountain',
-          title: 'Guilty Silver',
-          body: 'Even the fireflies stop moving when you stare at me like that.'
+          title: 'Silver Risk',
+          body: '“Cold stone at your back, warm breath against your neck—tell me you want to go back inside now.”'
         }
       },
       {
@@ -987,19 +999,24 @@
         glow: '#d89b60',
         msgPos: 'pos-right',
         opening: {
-          label: 'Realm 03 · Steaming Skin',
+          label: 'Realm 03 · Pure Skin',
           title: 'Midnight Indulgence',
-          body: '“Drop your restraint on the marble edge and slide into the heat. I want glistening skin, water dripping down your spine, and your nails digging into my shoulders while steam hides every sin.”'
+          body: '“Warm water, low light, nowhere to be until morning. Step in and stop pretending your shoulders aren’t begging to relax into my hands.”'
         },
         interaction: {
-          label: 'Submerged Heat',
-          title: 'Tremors on the Surface',
-          body: 'One trace of my fingertips across the water, and everything underneath starts shaking.'
+          label: 'Heat Under the Surface',
+          title: 'Slow Touch',
+          body: '“Watch the ripples spread when my fingertips trace along the water. Imagine them tracing right up your spine instead.”'
+        },
+        waitReply: {
+          label: 'Teasing Edge',
+          title: 'Hold Still',
+          body: '“Stay right at the edge if you want. Steam clings to skin either way—and you’re already blushing.”'
         },
         hidden: {
           label: 'Deep End',
-          title: 'Slow Drowning',
-          body: 'Hold your breath. I’m going to take my time with every inch of this silence.'
+          title: 'Under',
+          body: '“Don’t rush back up for air. Stay right here with me a second longer.”'
         }
       },
       {
@@ -1011,19 +1028,19 @@
         glow: '#f3d49b',
         msgPos: 'pos-top-left',
         opening: {
-          label: 'Realm 04 · Stolen Breath',
+          label: 'Realm 04 · Stolen Moment',
           title: 'The Midnight Ballroom',
-          body: '“Forget the grand floor. I want your hips flush against mine beneath the shadowed stairs, my lips grazing the hollow of your neck until you forget the music and start trembling right in my arms.”'
+          body: '“Everyone thinks this floor is for polite dancing. Nobody sees my thumb pressing against the small of your back—or hears what I’m about to whisper in your ear.”'
         },
         interaction: {
-          label: 'Closer Still',
-          title: 'The Midnight Waltz',
-          body: 'Spin until you’re dizzy—and the only steady thing left is the grip of my hands on your waist.'
+          label: 'Off the Floor',
+          title: 'Behind the Stairs',
+          body: '“Skip the next song. One turn into the dark alcove and I’ll show you a rhythm that doesn’t need an orchestra.”'
         },
         hidden: {
-          label: 'In the Shadows',
+          label: 'Last Echo',
           title: 'Private Encore',
-          body: 'The palace is empty. Nobody’s watching what we do after the last song dies.'
+          body: '“When the music fades, keep your hands right where they are.”'
         }
       },
       {
@@ -1035,19 +1052,19 @@
         glow: '#e48d46',
         msgPos: 'pos-right',
         opening: {
-          label: 'Realm 05 · Dirty Ink',
+          label: 'Realm 05 · Dirty Mind',
           title: 'The Secret Library',
-          body: '“Every dirty little thought you keep locked behind those quiet eyes? I want to read it out loud against your ear by firelight until your cheeks burn hotter than the hearth.”'
+          body: '“You’re way too good at acting innocent, Mithila. I want to know the exact thought that flashes through your head when I drop my voice low next to your ear.”'
         },
         interaction: {
           label: 'By the Hearth',
-          title: 'Slow Burn',
-          body: 'Slide closer to the embers. I like it better when you can feel the heat before I even touch you.'
+          title: 'Confession',
+          body: '“Say it out loud once. Don’t worry—nobody in this room is here to judge how badly you want it.”'
         },
         hidden: {
           label: 'Between Pages',
-          title: 'Ruined Restraint',
-          body: 'Some stories leave a mark on your skin long after the book is closed.'
+          title: 'Unspoken',
+          body: '“The best lines are the ones you make me pull out of you.”'
         }
       },
       {
@@ -1059,19 +1076,19 @@
         glow: '#bed6fb',
         msgPos: 'pos-bottom',
         opening: {
-          label: 'Realm 06 · Bare Midnight',
+          label: 'Realm 06 · Bare Truth',
           title: 'The Moonlit Sanctuary',
-          body: '“Under a moon this bright, there’s nowhere left to pretend you’re cold. Come stand at the edge of the silver water and let me undo every careful knot you tied tonight.”'
+          body: '“No masks under a sky this wide. Look at me the way you do when nobody else is watching, and stop holding your breath.”'
         },
         interaction: {
-          label: 'Broken Mirror',
-          title: 'Liquid Silver',
-          body: 'Watch the moonlight shatter across the waves—just like your self-control when I whisper your name.'
+          label: 'Broken Reflection',
+          title: 'Give In',
+          body: '“Let the water break. Let the careful composure break. You didn’t walk all the way out here to play it safe.”'
         },
         hidden: {
           label: 'Night Tide',
-          title: 'Pulling You In',
-          body: 'You don’t have to ask for it. The tide already knows you want to give in.'
+          title: 'Closer Still',
+          body: '“You already know how this ends when you stay past midnight.”'
         }
       },
       {
@@ -1083,19 +1100,24 @@
         glow: '#e85b6a',
         msgPos: 'pos-top-left',
         opening: {
-          label: 'Realm 07 · Pure Craving',
+          label: 'Realm 07 · Unfiltered',
           title: 'The Language of Desire',
-          body: '“You can keep pretending you’re innocent, Mithila, but your eyes stay too long on my lips and your pulse gives you away the second my hand gets close. Stop holding back and take what you came for.”'
+          body: '“Bite your lip like that one more time and I’m done being gentle. Come here and take what you’ve been thinking about all night.”'
         },
         interaction: {
           label: 'In the Red',
-          title: 'Unspoken Chemistry',
-          body: 'Keep biting your lip like that and I’m done being patient with you.'
+          title: 'Say My Name',
+          body: '“Not softly. I want to hear you lose control of your voice right against my mouth.”'
+        },
+        waitReply: {
+          label: 'Dangerous Dare',
+          title: 'Test Me',
+          body: '“Pull back an inch and see how fast I close the space—don’t start a fire if you aren’t ready to burn in it.”'
         },
         hidden: {
-          label: 'Silk & Control',
-          title: 'Heavy Breathing',
-          body: 'Softness hits dangerously hard when it’s wrapped in raw obsession.'
+          label: 'Silk & Grip',
+          title: 'Mine Tonight',
+          body: '“No polite excuses left between us now.”'
         }
       },
       {
@@ -1107,19 +1129,19 @@
         glow: '#e9b267',
         msgPos: 'pos-top-left',
         opening: {
-          label: 'Realm 08 · No Alibis',
+          label: 'Realm 08 · 3 AM',
           title: 'After Dark',
-          body: '“Finish that glass of crimson wine and look at me like you want trouble. A million lit windows below, nobody up here to stop us—let’s give the skyline something to envy.”'
+          body: '“Finish that glass of red and leave your phone face-down. A whole city glowing below us, and not a single rule applies up here past two.”'
         },
         interaction: {
-          label: 'Blow Out the Flame',
+          label: 'Lights Out',
           title: 'Dark Horizon',
-          body: 'Kill the candles. You don’t need light to find my hands in the dark.'
+          body: '“Kill the flames. You don’t need a single spark to find my hands in the dark.”'
         },
         hidden: {
-          label: '3 AM',
-          title: 'Before Dawn',
-          body: 'If you stay past midnight, I’m not letting you walk out unchanged.'
+          label: 'Before Dawn',
+          title: 'Stay',
+          body: '“Don’t go home until the skyline turns pale.”'
         }
       }
     ];
@@ -1172,16 +1194,26 @@
     class ResourceCleanupManager {
       static disposeObjectTree(root) {
         if (!root) return;
-        const geos = new Set(), mats = new Set();
+        const geos = new Set(), mats = new Set(), texs = new Set();
+        const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap', 'bumpMap'];
         root.traverse((obj) => {
           if (obj.geometry) geos.add(obj.geometry);
           if (obj.material) {
-            if (Array.isArray(obj.material)) obj.material.forEach((m) => mats.add(m));
-            else mats.add(obj.material);
+            const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+            list.forEach((m) => mats.add(m));
           }
         });
         geos.forEach((g) => g.dispose());
-        mats.forEach((m) => { if (!m.userData || !m.userData.shared) m.dispose(); });
+        mats.forEach((m) => {
+          if (!m.userData || !m.userData.shared) {
+            texKeys.forEach((k) => {
+              const t = m[k];
+              if (t && t.isTexture && (!t.userData || !t.userData.shared)) texs.add(t);
+            });
+            m.dispose();
+          }
+        });
+        texs.forEach((t) => t.dispose());
       }
     }
 
@@ -1302,9 +1334,73 @@
         return tex;
       }
 
-      // Ultra-Realistic Lunar Maria + Crater Relief + Sobel Normal Map
+      // Ultra-Realistic Lunar Maria + Crater Relief + Sobel Normal Map (Optimized Bounding-Box Pass)
       _buildLunarMaps() {
-        const w = 1024, h = 512;
+        const w = 512, h = 256;
+        const nPixels = w * h;
+        const elevArr = new Float32Array(nPixels);
+        const albArr = new Float32Array(nPixels);
+
+        for (let y = 0; y < h; y++) {
+          const v = y / h;
+          for (let x = 0; x < w; x++) {
+            const u = x / w;
+            const base = fbm(u * 6.5, v * 3.4, 4);
+            const detail = fbm(u * 24.0 + 11.3, v * 12.0 + 5.7, 3);
+            const mariaMask = fbm(u * 3.6 + 2.1, v * 2.1 + 1.4, 3);
+            const maria = Easing.clamp((mariaMask - 0.43) * 3.6, 0, 1);
+            const i = y * w + x;
+            elevArr[i] = base * 0.65 + detail * 0.35 - maria * 0.34;
+            albArr[i] = 0.76 + (base - 0.5) * 0.24 + (detail - 0.5) * 0.14 - maria * 0.38;
+          }
+        }
+
+        // Stamp craters ONLY inside their bounding boxes (~95% fewer iterations)
+        const rand = createSeededRand(77);
+        for (let c = 0; c < 85; c++) {
+          const cu = rand(), cv = 0.12 + rand() * 0.76;
+          const r = c < 12 ? 0.032 + rand() * 0.048 : 0.008 + rand() * 0.022;
+          const isRay = c < 5;
+          const maxR = isRay ? r * 5.2 : r * 1.45;
+          const latScale = Math.max(0.25, Math.sin(cv * Math.PI));
+          const maxDu = Math.min(0.5, maxR / (latScale * 2.0) + 0.004);
+          const y0 = Math.max(0, Math.floor((cv - maxR) * h));
+          const y1 = Math.min(h - 1, Math.ceil((cv + maxR) * h));
+          const spanX = Math.ceil(maxDu * w);
+          const cx = Math.floor(cu * w);
+
+          for (let y = y0; y <= y1; y++) {
+            const v = y / h;
+            const dy = v - cv;
+            const lScale = Math.max(0.25, Math.sin(v * Math.PI));
+            const rowOff = y * w;
+            for (let dxPx = -spanX; dxPx <= spanX; dxPx++) {
+              const x = ((cx + dxPx) % w + w) % w;
+              let du = Math.abs(x / w - cu);
+              if (du > 0.5) du = 1.0 - du;
+              const dx = du * lScale * 2.0;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              const i = rowOff + x;
+              if (dist < r * 1.45) {
+                const nd = dist / r;
+                if (nd < 0.78) {
+                  elevArr[i] -= (1 - nd / 0.78) * 0.28;
+                  albArr[i] -= (1 - nd / 0.78) * 0.08;
+                } else if (nd < 1.15) {
+                  const rim = Math.sin(((nd - 0.78) / 0.37) * Math.PI);
+                  elevArr[i] += rim * 0.2;
+                  albArr[i] += rim * 0.12;
+                }
+              }
+              if (isRay && dist < r * 5.2 && dist > r * 0.85) {
+                const ang = Math.atan2(dy, dx);
+                const streak = Math.pow(Math.abs(Math.sin(ang * 9.0 + c)), 6.0);
+                albArr[i] += streak * (1 - dist / (r * 5.2)) * 0.18;
+              }
+            }
+          }
+        }
+
         const albCanvas = document.createElement('canvas'); albCanvas.width = w; albCanvas.height = h;
         const actx = albCanvas.getContext('2d');
         const albImg = actx.createImageData(w, h);
@@ -1313,75 +1409,25 @@
         const hctx = hgtCanvas.getContext('2d');
         const hgtImg = hctx.createImageData(w, h);
 
-        // Pre-seed craters (major basins + small pockmarks)
-        const rand = createSeededRand(77);
-        const craters = [];
-        for (let i = 0; i < 85; i++) {
-          craters.push({
-            u: rand(), v: 0.12 + rand() * 0.76,
-            r: i < 12 ? 0.032 + rand() * 0.048 : 0.008 + rand() * 0.022,
-            ray: i < 5
-          });
-        }
+        for (let i = 0; i < nPixels; i++) {
+          const idx = i * 4;
+          const av = Math.floor(Easing.clamp(albArr[i], 0.16, 0.98) * 255);
+          albImg.data[idx] = Math.min(255, av + 4);
+          albImg.data[idx + 1] = av;
+          albImg.data[idx + 2] = Math.max(0, av - 5);
+          albImg.data[idx + 3] = 255;
 
-        for (let y = 0; y < h; y++) {
-          const v = y / h;
-          const latScale = Math.max(0.25, Math.sin(v * Math.PI));
-          for (let x = 0; x < w; x++) {
-            const u = x / w;
-            // Base continental highland noise
-            const base = fbm(u * 6.5, v * 3.4, 5);
-            const detail = fbm(u * 26.0 + 11.3, v * 13.0 + 5.7, 4);
-            const mariaMask = fbm(u * 3.6 + 2.1, v * 2.1 + 1.4, 4);
-
-            // Dark lunar maria basins (Oceanus Procellarum / Tranquillitatis feel)
-            const maria = Easing.clamp((mariaMask - 0.43) * 3.6, 0, 1);
-            let elev = base * 0.65 + detail * 0.35 - maria * 0.34;
-            let alb = 0.76 + (base - 0.5) * 0.24 + (detail - 0.5) * 0.14 - maria * 0.38;
-
-            // Add craters + raised rims + bright Tycho-like ejecta rays
-            for (let c = 0; c < craters.length; c++) {
-              const cr = craters[c];
-              let du = Math.abs(u - cr.u);
-              if (du > 0.5) du = 1.0 - du;
-              const dx = du * latScale * 2.0;
-              const dy = v - cr.v;
-              const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < cr.r * 1.45) {
-                const nd = dist / cr.r;
-                if (nd < 0.78) {
-                  elev -= (1 - nd / 0.78) * 0.28;
-                  alb -= (1 - nd / 0.78) * 0.08;
-                } else if (nd < 1.15) {
-                  const rim = Math.sin(((nd - 0.78) / 0.37) * Math.PI);
-                  elev += rim * 0.2;
-                  alb += rim * 0.12;
-                }
-              }
-              if (cr.ray && dist < cr.r * 5.2 && dist > cr.r * 0.85) {
-                const ang = Math.atan2(dy, dx);
-                const streak = Math.pow(Math.abs(Math.sin(ang * 9.0 + c)), 6.0);
-                alb += streak * (1 - dist / (cr.r * 5.2)) * 0.18;
-              }
-            }
-
-            const idx = (y * w + x) * 4;
-            const av = Math.floor(Easing.clamp(alb, 0.16, 0.98) * 255);
-            albImg.data[idx]     = Math.min(255, av + 4);
-            albImg.data[idx + 1] = av;
-            albImg.data[idx + 2] = Math.max(0, av - 5);
-            albImg.data[idx + 3] = 255;
-
-            const hv = Math.floor(Easing.clamp(elev, 0, 1) * 255);
-            hgtImg.data[idx] = hv; hgtImg.data[idx + 1] = hv; hgtImg.data[idx + 2] = hv; hgtImg.data[idx + 3] = 255;
-          }
+          const hv = Math.floor(Easing.clamp(elevArr[i], 0, 1) * 255);
+          hgtImg.data[idx] = hv; hgtImg.data[idx + 1] = hv; hgtImg.data[idx + 2] = hv; hgtImg.data[idx + 3] = 255;
         }
         actx.putImageData(albImg, 0, 0);
         hctx.putImageData(hgtImg, 0, 0);
 
         this.textures.moonAlbedo = new THREE.CanvasTexture(albCanvas);
         this.textures.moonAlbedo.encoding = THREE.sRGBEncoding;
+        this.textures.moonAlbedo.userData = this.textures.moonAlbedo.userData || {}; this.textures.moonAlbedo.userData.shared = true;
         this.textures.moonNormal = this._heightCanvasToNormalTex(hgtCanvas, 3.8, [1, 1]);
+        this.textures.moonNormal.userData = this.textures.moonNormal.userData || {}; this.textures.moonNormal.userData.shared = true;
       }
 
       _buildSharedTextures() {
@@ -1528,7 +1574,11 @@
         }, [1, 1]);
       }
 
-      _tagShared(m) { m.userData.shared = true; return m; }
+      _tagShared(m) {
+        m.userData = m.userData || {}; m.userData.shared = true;
+        Object.values(this.textures).forEach((t) => { if (t && t.isTexture) t.userData = t.userData || {}; t.userData.shared = true; });
+        return m;
+      }
 
       _buildSharedMaterials() {
         this.materials.obsidian = this._tagShared(new THREE.MeshStandardMaterial({
@@ -1606,8 +1656,13 @@
 
             void main() {
               vec3 n = normalize(vNormalW);
+              // Proper orthonormal tangent-space basis (TBN) so crater rims shade accurately from every angle
+              vec3 refUp = abs(n.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+              vec3 T = normalize(cross(refUp, n));
+              vec3 B = normalize(cross(n, T));
               vec3 bump = texture2D(tNormal, vUv).rgb * 2.0 - 1.0;
-              vec3 pertN = normalize(n + bump * 0.28);
+              bump.xy *= 0.65;
+              vec3 pertN = normalize(mat3(T, B, n) * bump);
               vec3 V = normalize(cameraPosition - vPosW);
               vec3 L = normalize(uSunDir);
 
@@ -1815,6 +1870,70 @@
             }
           `
         });
+      }
+
+      createSilkCurtainMaterial(color = 0x8a162d, phase = 0) {
+        return new THREE.ShaderMaterial({
+          side: THREE.DoubleSide,
+          uniforms: {
+            uTime: { value: 0 },
+            uPhase: { value: phase },
+            uColor: { value: new THREE.Color(color) }
+          },
+          vertexShader: `
+            uniform float uTime;
+            uniform float uPhase;
+            varying vec2 vUv;
+            varying float vWave;
+            void main() {
+              vUv = uv;
+              vec3 p = position;
+              float hang = clamp((2.9 - p.y) / 5.8, 0.0, 1.0);
+              float wave = sin(p.x * 4.2 + uTime * 1.4 + uPhase) * 0.12 * hang;
+              p.z += wave;
+              vWave = wave;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor;
+            varying vec2 vUv;
+            varying float vWave;
+            void main() {
+              float fold = 0.62 + 0.38 * sin(vUv.x * 22.0 + vWave * 8.0);
+              float topShade = smoothstep(0.0, 0.3, vUv.y) * 0.75 + 0.25;
+              float sheen = pow(clamp(0.5 + vWave * 4.5, 0.0, 1.0), 3.0) * 0.22;
+              vec3 col = uColor * fold * topShade + vec3(0.95, 0.72, 0.58) * sheen;
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        });
+      }
+
+      createContactShadow(w = 3.6, d = 3.6, opacity = 0.52) {
+        if (!this.textures.contactShadow) {
+          const tex = this._canvasTex(128, (ctx, s) => {
+            const g = ctx.createRadialGradient(s / 2, s / 2, s * 0.08, s / 2, s / 2, s * 0.48);
+            g.addColorStop(0, 'rgba(0,0,0,0.92)');
+            g.addColorStop(0.55, 'rgba(0,0,0,0.42)');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, s, s);
+          }, [1, 1], false);
+          tex.userData = tex.userData || {}; tex.userData.shared = true;
+          this.textures.contactShadow = tex;
+        }
+        const mat = new THREE.MeshBasicMaterial({
+          map: this.textures.contactShadow,
+          transparent: true,
+          opacity,
+          depthWrite: false
+        });
+        mat.userData = mat.userData || {}; mat.userData.shared = false;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.y = 0.012;
+        return m;
       }
 
       createGlowSprite(color = 0xffcf87, scale = 0.7, opacity = 0.55) {
@@ -2404,6 +2523,27 @@
       }
       start() {
         if (this.started) return; this.started = true;
+        this.bgEl = document.getElementById('bg-music');
+        this.usingExternalTrack = false;
+
+        // 1) Try playing the GitHub-hosted ./music.mp3 smoothly on user click
+        if (this.bgEl) {
+          this.bgEl.loop = true;
+          this.bgEl.volume = 0;
+          const p = this.bgEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              this.usingExternalTrack = true;
+              this._fadeExternalTo(this.muted ? 0 : this.volume, 1400);
+            }).catch((err) => {
+              // If music.mp3 is missing or blocked, seamlessly keep procedural sound running
+              console.info('External music.mp3 not loaded, using ambient synth:', err && err.message);
+              this.usingExternalTrack = false;
+            });
+          }
+        }
+
+        // 2) Keep lightweight Web Audio ready for chimes + foley (+ fallback ambient chords if no music.mp3)
         try {
           const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
           this.ctx = new AC();
@@ -2414,7 +2554,7 @@
           const chords = [[73.42, 110, 146.83, 174.61, 220], [69.3, 103.83, 138.59, 174.61, 207.65], [65.41, 98, 130.81, 155.56, 196], [55, 82.41, 110, 130.81, 164.81]];
           let idx = 0;
           const play = () => {
-            if (!this.ctx) return; const now = this.ctx.currentTime, notes = chords[idx++ % chords.length];
+            if (!this.ctx || this.muted || document.hidden || this.usingExternalTrack) return; const now = this.ctx.currentTime, notes = chords[idx++ % chords.length];
             notes.forEach((f, i) => {
               const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
               osc.type = i === 0 ? 'sine' : 'triangle'; osc.frequency.value = f;
@@ -2424,7 +2564,7 @@
           };
           play(); setInterval(play, 8400);
           setInterval(() => {
-            if (!this.ctx || this.muted || (this.currentWorld !== 'language_of_desire' && this.currentWorld !== 'velvet_suite')) return;
+            if (!this.ctx || this.muted || document.hidden || (this.currentWorld !== 'language_of_desire' && this.currentWorld !== 'velvet_suite')) return;
             const now = this.ctx.currentTime;
             [0, 0.28].forEach((off, k) => {
               const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine';
@@ -2435,13 +2575,89 @@
           }, 1620);
         } catch (e) {}
       }
+      _ensureFoley() {
+        if (this.foleyGain || !this.ctx) return;
+        try {
+          const bufLen = this.ctx.sampleRate * 3;
+          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2 + white * 0.018) * 0.65;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          this.foleyFilter = this.ctx.createBiquadFilter();
+          this.foleyFilter.type = 'bandpass';
+          this.foleyFilter.frequency.value = 380;
+          this.foleyFilter.Q.value = 1.2;
+
+          this.foleyGain = this.ctx.createGain();
+          this.foleyGain.gain.value = 0.0001;
+
+          src.connect(this.foleyFilter);
+          this.foleyFilter.connect(this.foleyGain);
+          this.foleyGain.connect(this.masterGain);
+          src.start();
+        } catch (e) {}
+      }
+
       setWorldMood(id) {
         this.currentWorld = id; if (!this.filter || !this.ctx) return;
+        this._ensureFoley();
         const map = { chamber: 480, velvet_suite: 410, forbidden_garden: 720, midnight_indulgence: 360, midnight_ballroom: 680, secret_library: 440, moonlit_sanctuary: 640, language_of_desire: 300, after_dark: 580 };
         this.filter.frequency.setTargetAtTime(map[id] || 480, this.ctx.currentTime, 0.9);
+        if (this.foleyGain && this.foleyFilter) {
+          const foleyMap = {
+            secret_library:      { freq: 340, q: 1.6, gain: 0.24 },
+            midnight_indulgence: { freq: 520, q: 2.2, gain: 0.20 },
+            moonlit_sanctuary:   { freq: 440, q: 1.9, gain: 0.22 },
+            forbidden_garden:    { freq: 920, q: 1.3, gain: 0.14 },
+            velvet_suite:        { freq: 260, q: 1.0, gain: 0.06 }
+          };
+          const cfg = foleyMap[id] || { freq: 380, q: 1.0, gain: 0.001 };
+          this.foleyFilter.frequency.setTargetAtTime(cfg.freq, this.ctx.currentTime, 0.8);
+          this.foleyFilter.Q.setTargetAtTime(cfg.q, this.ctx.currentTime, 0.8);
+          this.foleyGain.gain.setTargetAtTime(cfg.gain, this.ctx.currentTime, 1.0);
+        }
       }
-      setVolume(v) { this.volume = Easing.clamp(v, 0, 1); if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume * 0.25, this.ctx.currentTime, 0.1); }
-      toggleMute() { this.muted = !this.muted; this.setVolume(this.volume); return this.muted; }
+      _fadeExternalTo(target, ms = 1200) {
+        if (!this.bgEl) return;
+        if (this._fadeTimer) clearInterval(this._fadeTimer);
+        const startVol = this.bgEl.volume || 0;
+        const steps = 24;
+        const stepTime = Math.max(20, Math.floor(ms / steps));
+        let cur = 0;
+        this._fadeTimer = setInterval(() => {
+          cur++;
+          const t = cur / steps;
+          this.bgEl.volume = Easing.clamp(startVol + (target - startVol) * t, 0, 1);
+          if (cur >= steps) { clearInterval(this._fadeTimer); this._fadeTimer = null; }
+        }, stepTime);
+      }
+      setVolume(v) {
+        this.volume = Easing.clamp(v, 0, 1);
+        if (this.bgEl) {
+          this.bgEl.muted = this.muted;
+          if (!this._fadeTimer) this.bgEl.volume = this.muted ? 0 : this.volume;
+        }
+        if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume * 0.25, this.ctx.currentTime, 0.1);
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.bgEl) {
+          this.bgEl.muted = this.muted;
+          if (!this.muted && this.bgEl.paused && this.usingExternalTrack) this.bgEl.play().catch(() => {});
+        }
+        this.setVolume(this.volume);
+        return this.muted;
+      }
       playSoftChime(freq = 440) {
         if (this.muted || !this.ctx) return;
         try {
@@ -2482,14 +2698,18 @@
         document.getElementById('letter-close').addEventListener('click', () => this.close());
         this.overlay.addEventListener('click', (e) => { if (e.target === this.overlay) this.close(); });
       }
-      open(custom = null) {
+      open(custom = null, visitedCount = 8) {
         const kicker = document.getElementById('letter-kicker'), content = document.getElementById('letter-content');
         if (custom) {
           kicker.textContent = custom.kicker;
           content.innerHTML = custom.paragraphs.map((p, i) => `<p class="${i === custom.paragraphs.length - 1 ? 'letter-signature' : ''}">${p}</p>`).join('');
+        } else if (visitedCount < 3) {
+          const left = 3 - visitedCount;
+          kicker.textContent = `Partially Sealed · ${visitedCount} of 3 Realms`;
+          content.innerHTML = `<p>Mithila,</p><p>You’re impatient—I like that. But I don’t give everything away on the first glance.</p><p>Step through ${left} more ${left === 1 ? 'doorway' : 'doorways'}, let the dark settle on your skin, and come back when you’re ready for the unfiltered version of this note.</p><p class="letter-signature">Keep exploring. It’s waiting.</p>`;
         } else {
-          kicker.textContent = 'Sealed in Heat';
-          content.innerHTML = `<p>Mithila,</p><p>I didn’t build this world to whisper sweet excuses. I built it for the ache you keep hidden under polite smiles—the reckless heat when the lights drop, my hand slips closer, and your breath catches before you can pretend to behave.</p><p>Every shadow here wants you closer. Every candle burns down to the exact moment you stop fighting the pull and give in completely.</p><p class="letter-signature">Come ruin your composure.</p>`;
+          kicker.textContent = 'Unsealed · After Midnight';
+          content.innerHTML = `<p>Mithila,</p><p>Now you’ve walked through the quiet parts I usually keep to myself. So let’s stop dancing around it—I didn’t build eight rooms just to show off pretty lights.</p><p>I built them because you stay in my head long after midnight: the pause right before you smile, the way you dare me without saying a word, the exact pull between wanting to behave and wanting to throw it all away.</p><p class="letter-signature">Your turn. Stop holding back.</p>`;
         }
         this.audio.playSoftChime(329.63); this.overlay.classList.add('visible');
       }
@@ -2641,7 +2861,7 @@
         this.particles.addFloatingDust({ count: 240, area: [24, 13, 24], center: [0, 5.5, 0], color: 0xe8d4ad, size: 0.095 });
 
         this.scene.add(new THREE.AmbientLight(0x281b22, 0.85));
-        const key = new THREE.PointLight(0xffdaa4, 2.8, 36, 1.35); key.position.set(0, 9.4, 0); key.castShadow = true; key.shadow.bias = -0.0005; this.scene.add(key);
+        const key = new THREE.PointLight(0xffdaa4, 2.8, 36, 1.35); key.position.set(0, 9.4, 0); this.scene.add(key);
         this.scene.add(new THREE.HemisphereLight(0xd9c2a3, 0x160c11, 0.6));
 
         const floor = new THREE.Mesh(new THREE.CylinderGeometry(R + 1.4, R + 1.4, 0.3, 8), mf.materials.inlaidFloor);
@@ -2680,7 +2900,10 @@
           const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.1, 1.8), mf.materials.obsidian);
           jambL.position.set(-1.74, 2.05, -0.82);
           const jambR = jambL.clone(); jambR.position.x = 1.74;
-          const tunnelVault = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.72, 1.8, 24, 1, true, 0, Math.PI), mf.materials.obsidian);
+          const tunnelVaultMat = mf.materials.obsidian.clone();
+          tunnelVaultMat.side = THREE.DoubleSide;
+          tunnelVaultMat.userData = tunnelVaultMat.userData || {}; tunnelVaultMat.userData.shared = false;
+          const tunnelVault = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.72, 1.8, 24, 1, true, 0, Math.PI), tunnelVaultMat);
           tunnelVault.rotation.x = Math.PI / 2; tunnelVault.rotation.z = Math.PI / 2;
           tunnelVault.position.set(0, 3.82, -0.82);
           dGroup.add(jambL, jambR, tunnelVault);
@@ -2734,6 +2957,9 @@
           this.scene.add(dGroup);
         }
 
+        const pgShadow = mf.createContactShadow(1.3, 1.3, 0.56);
+        pgShadow.position.set(-3.1, 0.02, -3.1);
+        this.scene.add(pgShadow);
         const pg = new THREE.Group(); pg.position.set(-3.1, 0, -3.1);
         pg.add(new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.42, 0.04), new THREE.Vector2(0.36, 0.14), new THREE.Vector2(0.22, 0.3), new THREE.Vector2(0.2, 0.85), new THREE.Vector2(0.38, 1.04), new THREE.Vector2(0.42, 1.1), new THREE.Vector2(0, 1.1)], 24), mf.materials.obsidian));
         const trim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.025, 10, 32), mf.materials.gold); trim.rotation.x = Math.PI / 2; trim.position.y = 1.09; pg.add(trim);
@@ -2746,10 +2972,15 @@
       enter() {
         this.elapsed = 0;
         this.enteringDoor = false;
+        this._enterTimer = null;
         this.ctx.cameraDirector.dragEnabled = true;
         this.ctx.cameraDirector.orbitMode = 'chamber';
         this.ctx.cameraDirector.resetLookOffsets();
-        this.ctx.setActions([{ label: 'Open Sealed Letter', onClick: () => this.ctx.secretLetter.open() }]);
+        this.ctx.setActions([{ label: 'Open Sealed Letter', onClick: () => this.ctx.openSealedLetter() }]);
+      }
+      exit() {
+        if (this._enterTimer) { clearTimeout(this._enterTimer); this._enterTimer = null; }
+        super.exit();
       }
       update(dt) {
         super.update(dt);
@@ -2781,9 +3012,10 @@
             [Math.cos(entry.angle) * 13.0, 2.6, Math.sin(entry.angle) * 13.0],
             1.15
           );
-          setTimeout(() => { this.ctx.enterWorld(hit.userData.worldId); }, 950);
+          if (this._enterTimer) clearTimeout(this._enterTimer);
+          this._enterTimer = setTimeout(() => { this._enterTimer = null; this.ctx.enterWorld(hit.userData.worldId); }, 950);
         } else if (hit.userData.type === 'secret_letter') {
-          this.ctx.secretLetter.open();
+          this.ctx.openSealedLetter();
         }
       }
     }
@@ -2799,7 +3031,7 @@
         this.scene.add(new THREE.AmbientLight(0x3a1820, 0.72));
         this.lampLights = [];
         [-1, 1].forEach((s) => {
-          const pl = new THREE.PointLight(0xffb268, 2.3, 14, 1.5); pl.position.set(s * 2.8, 1.9, -2.5); pl.castShadow = true;
+          const pl = new THREE.PointLight(0xffb268, 2.3, 14, 1.5); pl.position.set(s * 2.8, 1.9, -2.5);
           this.scene.add(pl); this.lampLights.push(pl);
         });
 
@@ -2848,35 +3080,51 @@
 
         // Foot-of-Bed Plush Velvet Bench
         const bench = SculptedBuilder.plushPillow(2.2, 0.26, 0.65, mf.materials.burgundyVelvet); bench.position.set(0, 0.46, 2.55); bed.add(bench);
-        this.scene.add(bed);
+        const bedShadow = mf.createContactShadow(4.5, 4.9, 0.62);
+        bedShadow.position.set(0, 0.02, -2.35);
+        this.scene.add(bedShadow, bed);
 
         [-1, 1].forEach((s) => {
+          const tblShadow = mf.createContactShadow(1.3, 1.3, 0.52);
+          tblShadow.position.set(s * 2.75, 0.02, -3.5);
+          this.scene.add(tblShadow);
           const tbl = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.32, 0.02), new THREE.Vector2(0.12, 0.25), new THREE.Vector2(0.09, 0.72), new THREE.Vector2(0.46, 0.84), new THREE.Vector2(0.46, 0.9), new THREE.Vector2(0, 0.9)], 24), mf.materials.obsidian);
           tbl.position.set(s * 2.75, 0, -3.5); this.scene.add(tbl);
           const rim = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.02, 8, 28), mf.materials.gold); rim.rotation.x = Math.PI / 2; rim.position.set(s * 2.75, 0.89, -3.5); this.scene.add(rim);
-          const c = SculptedBuilder.createCandle(mf, 0.36, 0.05); c.position.set(s * 2.75, 0.9, -3.5); this.scene.add(c); this.candles.push(c); this.interactables.push(c.userData.flame);
+          const c = SculptedBuilder.createCandle(mf, 0.36, 0.05); c.position.set(s * 2.75, 0.9, -3.5); this.scene.add(c); this.candles.push(c);
+          // Mobile-friendly invisible tap target for the candle
+          const hit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), new THREE.MeshBasicMaterial({ visible: false }));
+          hit.position.set(s * 2.75, 1.2, -3.5);
+          hit.userData = { isCandle: true };
+          this.scene.add(hit);
+          this.interactables.push(hit);
         });
 
         this.curtains = [];
-        [-1, 1].forEach((s) => {
-          const curt = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 5.8, 12, 16), mf.materials.silk);
-          curt.position.set(s * 5.05, 2.9, -4.6); curt.userData = { open: false }; this.scene.add(curt); this.curtains.push(curt); this.interactables.push(curt);
+        [-1, 1].forEach((s, idx) => {
+          const curtMat = mf.createSilkCurtainMaterial(0x8a162d, idx);
+          const curt = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 5.8, 10, 14), curtMat);
+          curt.position.set(s * 5.05, 2.9, -4.6); curt.userData = { open: false, shaderMat: curtMat }; this.scene.add(curt); this.curtains.push(curt); this.interactables.push(curt);
         });
         this.dimmed = false;
       }
-      enter() { super.enter(); this.ctx.cameraDirector.setImmediate([0.9, 2.3, 4.9], [0, 1.5, -2.5]); this.ctx.cameraDirector.transitionTo([0.25, 2.0, 3.85], [0, 1.45, -2.6], 2.2); this.ctx.setActions([{ label: 'Dim to Candlelight', onClick: () => this.toggleCandlelight() }, { label: 'Part the Silk', onClick: () => this.toggleCurtains() }]); }
+      enter() { super.enter(); this.ctx.cameraDirector.setImmediate([0.9, 2.3, 4.9], [0, 1.5, -2.5]); this.ctx.cameraDirector.transitionTo([0.25, 2.0, 3.85], [0, 1.45, -2.6], 2.2); this.ctx.setActions([{ label: 'Step Closer', onClick: () => { this.toggleCandlelight(); this.ctx.messageManager.show(this.meta.interaction, this.meta.msgPos); } }, { label: 'Make Me Wait', onClick: () => { this.ctx.audio.playSoftChime(293.66); this.ctx.messageManager.show(this.meta.waitReply, this.meta.msgPos); } }, { label: 'Part the Silk', onClick: () => this.toggleCurtains() }]); }
       toggleCandlelight() { this.dimmed = !this.dimmed; this.lampLights.forEach((l) => { l.intensity = this.dimmed ? 0.5 : 2.3; }); this.ctx.toast(this.dimmed ? 'Only candlelight remains' : 'Amber glow restored'); this._triggerInteractionMsg(); }
       toggleCurtains() { this.curtains.forEach((c) => { c.userData.open = !c.userData.open; }); this.ctx.toast('Silk shifts in the dark'); this._triggerInteractionMsg(); }
       update(dt) {
         super.update(dt);
         this.curtains.forEach((c, idx) => {
           c.position.x = Easing.lerp(c.position.x, c.userData.open ? (idx === 0 ? -5.85 : 5.85) : (idx === 0 ? -4.95 : 4.95), dt * 2.4);
-          const pos = c.geometry.attributes.position;
-          for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin(pos.getX(i) * 4.2 + this.elapsed * 1.4 + idx) * 0.1 * Math.max(0, (2.9 - pos.getY(i)) / 5.8));
-          pos.needsUpdate = true; c.geometry.computeVertexNormals();
+          if (c.userData.shaderMat) c.userData.shaderMat.uniforms.uTime.value = this.elapsed;
         });
+        if (this.lampLights) {
+          const base = this.dimmed ? 0.5 : 2.3;
+          this.lampLights.forEach((l, i) => {
+            l.intensity = base + Math.sin(this.elapsed * 6.2 + i * 2.1) * 0.14 + Math.sin(this.elapsed * 11.7 + i) * 0.06;
+          });
+        }
       }
-      interact(hit) { if (hit && hit.parent && hit.parent.userData.flame) this.toggleCandlelight(); else this.toggleCurtains(); }
+      interact(hit) { if (hit && hit.userData && hit.userData.isCandle) this.toggleCandlelight(); else this.toggleCurtains(); }
     }
 
     class ForbiddenGardenScene extends BaseWorldScene {
@@ -2985,7 +3233,7 @@
         });
       }
       spawnRipple(x = 0, z = -1.5) { if (this.waterMat) this.waterMat.userData.triggerRipple(x, z, this.elapsed, 1.2); this.ctx.audio.playSoftChime(293.66); this._triggerInteractionMsg(); }
-      enter() { super.enter(); this.ctx.cameraDirector.setImmediate([2.2, 2.6, 5.8], [0, 0.4, -1.6]); this.ctx.cameraDirector.transitionTo([1.4, 2.1, 4.6], [0, 0.3, -1.6], 2.2); this.ctx.setActions([{ label: 'Touch the Water', onClick: () => this.spawnRipple((Math.random() - 0.5) * 3.5, -1.5 + (Math.random() - 0.5) * 2.2) }]); }
+      enter() { super.enter(); this.ctx.cameraDirector.setImmediate([2.2, 2.6, 5.8], [0, 0.4, -1.6]); this.ctx.cameraDirector.transitionTo([1.4, 2.1, 4.6], [0, 0.3, -1.6], 2.2); this.ctx.setActions([{ label: 'Touch the Water', onClick: () => this.spawnRipple((Math.random() - 0.5) * 3.5, -1.5 + (Math.random() - 0.5) * 2.2) }, { label: 'Stay at the Edge', onClick: () => { this.ctx.audio.playSoftChime(261.63); this.ctx.messageManager.show(this.meta.waitReply, this.meta.msgPos); } }]); }
       update(dt) {
         super.update(dt);
         if (this.waterMat) this.waterMat.uniforms.uTime.value = this.elapsed;
@@ -3003,7 +3251,7 @@
         this.particles.addFloatingDust({ count: 240, area: [22, 11, 22], center: [0, 5, 0], color: 0xf4dca8, size: 0.095 });
 
         this.scene.add(new THREE.AmbientLight(0x3a2a24, 0.85));
-        const ml = new THREE.PointLight(0xffddb0, 2.7, 36, 1.3); ml.position.set(0, 8.8, 0); ml.castShadow = true; this.scene.add(ml);
+        const ml = new THREE.PointLight(0xffddb0, 2.7, 36, 1.3); ml.position.set(0, 8.8, 0); this.scene.add(ml);
         const floor = new THREE.Mesh(new THREE.CylinderGeometry(12.6, 12.6, 0.2, 32), mf.materials.inlaidFloor); floor.position.y = -0.1; floor.receiveShadow = true; this.scene.add(floor);
 
         const sg = new THREE.Group(); sg.position.set(0, 0, -8.5);
@@ -3036,7 +3284,7 @@
         this.particles.addEmbers({ count: 44, origin: [0, 0.45, -4.8] });
 
         this.scene.add(new THREE.AmbientLight(0x2f1911, 0.78));
-        this.fireLight = new THREE.PointLight(0xff8430, 2.8, 16, 1.45); this.fireLight.position.set(0, 1.25, -4.1); this.fireLight.castShadow = true; this.scene.add(this.fireLight);
+        this.fireLight = new THREE.PointLight(0xff8430, 2.8, 16, 1.45); this.fireLight.position.set(0, 1.25, -4.1); this.scene.add(this.fireLight);
 
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), mf.materials.darkWood); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.scene.add(floor);
         const rug = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 5.0), mf.materials.carpet); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.015, -0.5); this.scene.add(rug);
@@ -3048,22 +3296,44 @@
         const flB = flA.clone(); flB.rotation.y = Math.PI / 4; flB.position.set(0.08, 0.72, -4.78); this.scene.add(flA, flB);
         const mantel = SculptedBuilder.roundedBox(4.1, 0.24, 1.05, 0.05, 2, mf.materials.darkWood); mantel.position.set(0, 3.22, -4.88); this.scene.add(mantel);
 
-        const bookCols = [0x581420, 0x16382c, 0x6b4f24, 0x261f34, 0x3b1f14];
+        const bookCols = [0x581420, 0x16382c, 0x6b4f24, 0x261f34, 0x3b1f14].map((hex) => new THREE.Color(hex));
+        const totalBooks = 2 * 6 * 11;
+        const bookGeo = new THREE.BoxGeometry(1, 1, 0.34);
+        const bookMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.08 });
+        const bookInst = new THREE.InstancedMesh(bookGeo, bookMat, totalBooks);
+        const bookDummy = new THREE.Object3D();
+        const shelfQuat = new THREE.Quaternion();
+        const localMat = new THREE.Matrix4();
+        const worldMat = new THREE.Matrix4();
+        let bIdx = 0;
         [[-4.2, -3.5, 0.55], [4.2, -3.5, -0.55]].forEach(([x, z, ry]) => {
           const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
           const b = SculptedBuilder.roundedBox(4.2, 6.2, 0.4, 0.05, 1, mf.materials.darkWood); b.position.y = 3.1; g.add(b);
+          shelfQuat.setFromEuler(new THREE.Euler(0, ry, 0));
+          worldMat.compose(new THREE.Vector3(x, 0, z), shelfQuat, new THREE.Vector3(1, 1, 1));
           for (let row = 0; row < 6; row++) {
             const sy = 0.65 + row * 0.92;
             const sh = SculptedBuilder.roundedBox(4.0, 0.08, 0.55, 0.02, 1, mf.materials.gold); sh.position.set(0, sy, 0.1); g.add(sh);
             for (let k = 0; k < 11; k++) {
+              const bw = 0.18 + ((row + k) % 3) * 0.04;
               const bh = 0.46 + ((row * 7 + k * 3) % 5) * 0.055;
-              const bk = SculptedBuilder.roundedBox(0.18 + ((row + k) % 3) * 0.04, bh, 0.34, 0.02, 1, new THREE.MeshStandardMaterial({ color: bookCols[(row + k) % bookCols.length], roughness: 0.72 }));
-              bk.position.set(-1.68 + k * 0.33, sy + 0.04 + bh / 2, 0.12); if (k === 10 && row % 2 === 0) bk.rotation.z = -0.18; g.add(bk);
+              bookDummy.position.set(-1.68 + k * 0.33, sy + 0.04 + bh / 2, 0.12);
+              bookDummy.rotation.set(0, 0, (k === 10 && row % 2 === 0) ? -0.18 : 0);
+              bookDummy.scale.set(bw, bh, 1);
+              bookDummy.updateMatrix();
+              localMat.multiplyMatrices(worldMat, bookDummy.matrix);
+              bookInst.setMatrixAt(bIdx, localMat);
+              bookInst.setColorAt(bIdx, bookCols[(row + k) % bookCols.length]);
+              bIdx++;
             }
           }
           this.scene.add(g);
         });
+        bookInst.instanceMatrix.needsUpdate = true;
+        if (bookInst.instanceColor) bookInst.instanceColor.needsUpdate = true;
+        this.scene.add(bookInst);
 
+        const deskShadow = mf.createContactShadow(2.9, 1.6, 0.58); deskShadow.position.set(0, 0.02, -0.5); this.scene.add(deskShadow);
         const dt = SculptedBuilder.roundedBox(2.5, 0.1, 1.25, 0.03, 2, mf.materials.darkWood); dt.position.set(0, 0.86, -0.5); this.scene.add(dt);
         [[-1.08, -0.98], [1.08, -0.98], [-1.08, -0.02], [1.08, -0.02]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.035, 0.84, 10), mf.materials.gold); l.position.set(lx, 0.42, lz); this.scene.add(l); });
         const ltr = SculptedBuilder.roundedBox(0.45, 0.03, 0.32, 0.008, 1, mf.materials.ivorySilk); ltr.position.set(0, 0.92, -0.4); ltr.rotation.y = 0.2; this.scene.add(ltr); this.interactables.push(ltr);
@@ -3119,7 +3389,7 @@
         this.particles.addFloatingDust({ count: 130, area: [10, 6, 10], center: [0, 3, -1], color: 0xf49080, size: 0.08 });
 
         this.scene.add(new THREE.AmbientLight(0x3a0c16, 0.72));
-        const key = new THREE.PointLight(0xff4a5c, 2.5, 14, 1.5); key.position.set(0, 3.9, -1.0); key.castShadow = true; this.scene.add(key);
+        const key = new THREE.PointLight(0xff4a5c, 2.5, 14, 1.5); key.position.set(0, 3.9, -1.0); this.scene.add(key);
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), mf.materials.obsidian); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.scene.add(floor);
 
         this.ribbons = [];
@@ -3135,13 +3405,15 @@
         const chaise = new THREE.Group(); chaise.position.set(0, 0, -1.9);
         const seat = SculptedBuilder.plushPillow(2.2, 0.32, 0.96, mf.materials.burgundyVelvet); seat.position.y = 0.48;
         const arm = SculptedBuilder.plushPillow(0.75, 0.62, 0.94, mf.materials.burgundyVelvet); arm.position.set(-0.92, 0.72, 0); arm.rotation.z = 0.42;
-        chaise.add(seat, arm); this.scene.add(chaise); this.interactables.push(seat);
+        chaise.add(seat, arm);
+        const chaiseShadow = mf.createContactShadow(2.8, 1.4, 0.62); chaiseShadow.position.set(0, 0.02, -1.9);
+        this.scene.add(chaiseShadow, chaise); this.interactables.push(seat);
 
         this.lines = [
-          '“Stop pretending you didn’t feel the heat the instant my eyes dropped to your lips.”',
-          '“Keep testing my patience like that, and I’m pinning you against the velvet before you finish your sentence.”',
-          '“I don’t want polite restraint. I want your breath hot against my neck and your nails digging into my back.”',
-          '“Every filthy daydream you hide behind calm eyes—tonight I’m dragging all of them into the red.”'
+          '“Don’t look away now. You know exactly why you picked this room first.”',
+          '“One quiet word from you and I’m done pretending I have self-control.”',
+          '“Keep leaning closer like that—I dare you to see what happens next.”',
+          '“Tonight isn’t for being careful. It’s for getting everything you won’t ask for in daylight.”'
         ];
         this.lineIdx = 0;
 
@@ -3154,7 +3426,7 @@
         const line = this.lines[this.lineIdx++ % this.lines.length]; this.ctx.audio.playSoftChime(329.63);
         this.ctx.messageManager.show({ label: 'Whispered in Crimson', title: 'The Language of Desire', body: line }, this.meta.msgPos);
       }
-      enter() { super.enter(); this.ctx.cameraDirector.setImmediate([0.4, 2.1, 5.2], [0, 1.9, -2.2]); this.ctx.cameraDirector.transitionTo([0, 1.9, 4.1], [0, 1.8, -2.2], 2.2); this.ctx.setActions([{ label: 'Reveal a Hotter Line', onClick: () => this.revealLine() }]); }
+      enter() { super.enter(); this.ctx.cameraDirector.setImmediate([0.4, 2.1, 5.2], [0, 1.9, -2.2]); this.ctx.cameraDirector.transitionTo([0, 1.9, 4.1], [0, 1.8, -2.2], 2.2); this.ctx.setActions([{ label: 'Next Whisper', onClick: () => this.revealLine() }, { label: 'Test Me', onClick: () => { this.ctx.audio.playSoftChime(293.66); this.ctx.messageManager.show(this.meta.waitReply, this.meta.msgPos); } }]); }
       update(dt) { super.update(dt); this.ribbons.forEach((r, i) => { r.rotation.y = Math.sin(this.elapsed * 0.25 + i) * 0.14; r.position.y = Math.sin(this.elapsed * 0.42 + i * 1.1) * 0.12; }); }
       interact() { this.revealLine(); }
     }
@@ -3168,7 +3440,7 @@
         this.particles.addFloatingDust({ count: 160, area: [18, 8, 16], center: [0, 3.2, -1], color: 0xf4cf94, size: 0.08 });
 
         this.scene.add(new THREE.AmbientLight(0x1f2238, 0.78));
-        this.tableLight = new THREE.PointLight(0xffbe74, 2.4, 13, 1.45); this.tableLight.position.set(0, 1.95, -0.5); this.tableLight.castShadow = true; this.scene.add(this.tableLight);
+        this.tableLight = new THREE.PointLight(0xffbe74, 2.4, 13, 1.45); this.tableLight.position.set(0, 1.95, -0.5); this.scene.add(this.tableLight);
 
         this.skyDome = mf.createSkyDome(66); this.scene.add(this.skyDome);
         this.moonObj = mf.createUltraMoon(3.0, [14, 13.5, -46], [0.74, 0.25, 0.64]); this.scene.add(this.moonObj);
@@ -3178,6 +3450,7 @@
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 12.2, 12), mf.materials.gold); tr.rotation.z = Math.PI / 2; tr.position.set(0, 1.02, -4.9); this.scene.add(rail, tr);
 
         const tbl = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.45, 0.02), new THREE.Vector2(0.14, 0.16), new THREE.Vector2(0.08, 0.78), new THREE.Vector2(1.12, 0.84), new THREE.Vector2(1.12, 0.89), new THREE.Vector2(0, 0.89)], 36), mf.materials.ivoryMarble);
+        const adTblShadow = mf.createContactShadow(2.4, 2.4, 0.56); adTblShadow.position.set(0, 0.02, -0.8); this.scene.add(adTblShadow);
         tbl.position.set(0, 0, -0.8); this.scene.add(tbl); this.interactables.push(tbl);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.024, 10, 48), mf.materials.gold); rim.rotation.x = Math.PI / 2; rim.position.set(0, 0.88, -0.8); this.scene.add(rim);
 
@@ -3214,7 +3487,14 @@
         this.viewIdx = (this.viewIdx + 1) % views.length; this.ctx.cameraDirector.transitionTo(views[this.viewIdx].pos, views[this.viewIdx].look, 1.8); this._triggerInteractionMsg();
       }
       enter() { super.enter(); this.viewIdx = 0; this.ctx.cameraDirector.setImmediate([0.4, 2.0, 4.2], [0, 1.3, -10]); this.ctx.setActions([{ label: 'Kill the Candles', onClick: () => this.toggleCandles() }, { label: 'Switch Viewpoint', onClick: () => this.switchViewpoint() }]); }
-      update(dt) { super.update(dt); this.beacons.forEach((b, i) => { b.material.opacity = Math.sin(this.elapsed * 2.2 + i) > 0.35 ? 0.92 : 0.14; }); }
+      update(dt) {
+        super.update(dt);
+        if (this.tableLight) {
+          const base = this.candlesLit ? 2.4 : 0.4;
+          this.tableLight.intensity = base + (this.candlesLit ? (Math.sin(this.elapsed * 7.1) * 0.14 + Math.sin(this.elapsed * 13.0) * 0.05) : 0);
+        }
+        this.beacons.forEach((b, i) => { b.material.opacity = Math.sin(this.elapsed * 2.2 + i) > 0.35 ? 0.92 : 0.14; });
+      }
       interact() { this.toggleCandles(); }
     }
 
@@ -3224,20 +3504,61 @@
     class RendererManager {
       constructor(container, perf) {
         this.perf = perf;
-        this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        this.renderer = this._createSafeRenderer(perf);
         this.renderer.outputEncoding = THREE.sRGBEncoding;
-        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.12;
-        this.renderer.shadowMap.enabled = perf.getProfile().shadows;
+        try {
+          this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          this.renderer.toneMappingExposure = 1.12;
+        } catch (e) {}
+
+        // Detect low-end / software WebGL and safely scale features down
+        const isWebGL2 = !!(this.renderer.capabilities && this.renderer.capabilities.isWebGL2);
+        this.renderer.shadowMap.enabled = isWebGL2 && perf.getProfile().shadows;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.setPixelRatio(perf.getProfile().pixelRatio);
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         container.appendChild(this.renderer.domElement);
 
-        this.postEnabled = perf.getProfile().name !== 'low';
-        this._initPostProcess();
-        perf.onChange((p) => { this.renderer.setPixelRatio(p.pixelRatio); this.renderer.shadowMap.enabled = p.shadows; this.postEnabled = p.name !== 'low'; this.resize(); });
+        this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          this.postEnabled = false;
+        }, false);
+        this.renderer.domElement.addEventListener('webglcontextrestored', () => {
+          this.resize();
+        }, false);
+
+        this.postEnabled = isWebGL2 && perf.getProfile().name !== 'low';
+        try {
+          this._initPostProcess();
+        } catch (e) {
+          console.warn('Post-processing disabled, falling back to direct render:', e);
+          this.postEnabled = false;
+        }
+
+        perf.onChange((p) => {
+          this.renderer.setPixelRatio(p.pixelRatio);
+          this.renderer.shadowMap.enabled = isWebGL2 && p.shadows;
+          this.postEnabled = isWebGL2 && p.name !== 'low' && !!this.rtMain;
+          this.resize();
+        });
         window.addEventListener('resize', () => this.resize());
+      }
+
+      _createSafeRenderer(perf) {
+        const attempts = [
+          { antialias: !perf.isMobile, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
+          { antialias: false, alpha: false, depth: true, stencil: false, precision: 'mediump', failIfMajorPerformanceCaveat: false },
+          { antialias: false }
+        ];
+        let lastErr = null;
+        for (const opts of attempts) {
+          try {
+            return new THREE.WebGLRenderer(opts);
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error('WebGL context could not be created');
       }
 
       _initPostProcess() {
@@ -3281,8 +3602,7 @@
             void main() {
               vec3 col = texture2D(tDiffuse, vUv).rgb + texture2D(tBloom, vUv).rgb * 0.56;
               col = mix(col, col * vec3(1.06, 0.99, 0.95), smoothstep(0.2, 0.9, dot(col, vec3(0.333))));
-              float vig = smoothstep(0.96, 0.38, length(vUv - 0.5) * 1.18);
-              col *= mix(0.68, 1.0, vig);
+              // Vignette handled once via CSS #vignette to avoid double-darkening
               col = clamp(col + (hash(vUv * uRes + fract(uTime) * 100.0) - 0.5) * 0.02, 0.0, 1.0);
               gl_FragColor = vec4(col, 1.0);
             }
@@ -3304,14 +3624,21 @@
 
       render(scene, camera) {
         if (!this.postEnabled || !this.rtMain) { this.renderer.render(scene, camera); return; }
-        this.renderer.setRenderTarget(this.rtMain); this.renderer.render(scene, camera);
-        this.quadMesh.material = this.extractMat; this.renderer.setRenderTarget(this.rtBlurA); this.renderer.render(this.quadScene, this.postCam);
-        this.quadMesh.material = this.blurMat; this.blurMat.uniforms.tDiffuse.value = this.rtBlurA.texture; this.blurMat.uniforms.uDir.value.set(1.6, 0);
-        this.renderer.setRenderTarget(this.rtBlurB); this.renderer.render(this.quadScene, this.postCam);
-        this.blurMat.uniforms.tDiffuse.value = this.rtBlurB.texture; this.blurMat.uniforms.uDir.value.set(0, 1.6);
-        this.renderer.setRenderTarget(this.rtBlurA); this.renderer.render(this.quadScene, this.postCam);
-        this.quadMesh.material = this.compMat; this.compMat.uniforms.tBloom.value = this.rtBlurA.texture; this.compMat.uniforms.uTime.value = performance.now() * 0.001;
-        this.renderer.setRenderTarget(null); this.renderer.render(this.quadScene, this.postCam);
+        try {
+          this.renderer.setRenderTarget(this.rtMain); this.renderer.render(scene, camera);
+          this.quadMesh.material = this.extractMat; this.renderer.setRenderTarget(this.rtBlurA); this.renderer.render(this.quadScene, this.postCam);
+          this.quadMesh.material = this.blurMat; this.blurMat.uniforms.tDiffuse.value = this.rtBlurA.texture; this.blurMat.uniforms.uDir.value.set(1.6, 0);
+          this.renderer.setRenderTarget(this.rtBlurB); this.renderer.render(this.quadScene, this.postCam);
+          this.blurMat.uniforms.tDiffuse.value = this.rtBlurB.texture; this.blurMat.uniforms.uDir.value.set(0, 1.6);
+          this.renderer.setRenderTarget(this.rtBlurA); this.renderer.render(this.quadScene, this.postCam);
+          this.quadMesh.material = this.compMat; this.compMat.uniforms.tBloom.value = this.rtBlurA.texture; this.compMat.uniforms.uTime.value = performance.now() * 0.001;
+          this.renderer.setRenderTarget(null); this.renderer.render(this.quadScene, this.postCam);
+        } catch (e) {
+          console.warn('Post-process render failed, switching to direct mode:', e);
+          this.postEnabled = false;
+          this.renderer.setRenderTarget(null);
+          this.renderer.render(scene, camera);
+        }
       }
     }
 
@@ -3331,6 +3658,7 @@
           if (!this.drag) return; this.drag = false;
           if (this.dist < 12 && this.targets.length) { this._upd(e.clientX, e.clientY); this.ray.setFromCamera(this.ptr, this.camera); const h = this.ray.intersectObjects(this.targets, false); if (h.length) this.onHit(h[0].object, h[0].point); }
         });
+        window.addEventListener('pointercancel', () => { this.drag = false; });
       }
       setTargets(t) { this.targets = t || []; }
       _upd(cx, cy) { const r = this.domEl.getBoundingClientRect(); this.ptr.x = ((cx - r.left) / r.width) * 2 - 1; this.ptr.y = -((cy - r.top) / r.height) * 2 + 1; }
@@ -3348,17 +3676,30 @@
         const Cls = map[id] || GrandChamberScene; return new Cls(this.ctx, meta);
       }
       async switchTo(id, instant = false) {
-        if (this.isSwitching) return; this.isSwitching = true;
-        if (!instant) { this.veil.classList.add('active'); await new Promise((r) => setTimeout(r, 620)); }
-        if (this.activeScene) { this.activeScene.exit(); this.activeScene.dispose(); this.activeScene = null; }
-        const next = this._create(id); if (this.ctx.matFactory.envMap) next.scene.environment = this.ctx.matFactory.envMap;
-        next.build(); this.activeScene = next; this.activeId = id; this.ctx.audio.setWorldMood(id); next.enter(); this.ctx.onSceneChanged(id, next);
-        const meta = WORLD_META.find((w) => w.id === id);
-        if (id === 'chamber') { this.badge.textContent = 'The Grand Chamber'; this.returnBtn.classList.add('hidden'); this.chamberHint.style.opacity = '1'; }
-        else if (id === 'intro') { this.badge.textContent = 'Mithila'; this.returnBtn.classList.add('hidden'); this.chamberHint.style.opacity = '0'; }
-        else { this.badge.textContent = meta ? meta.title : id; this.returnBtn.classList.remove('hidden'); this.chamberHint.style.opacity = '0'; }
-        if (!instant) { await new Promise((r) => setTimeout(r, 120)); this.veil.classList.remove('active'); }
-        this.isSwitching = false;
+        if (this.isSwitching) return;
+        this.isSwitching = true;
+        try {
+          if (!instant) { this.veil.classList.add('active'); await new Promise((r) => setTimeout(r, 620)); }
+          if (this.activeScene) { this.activeScene.exit(); this.activeScene.dispose(); this.activeScene = null; }
+          const next = this._create(id);
+          if (this.ctx.matFactory.envMap) next.scene.environment = this.ctx.matFactory.envMap;
+          next.build();
+          this.activeScene = next;
+          this.activeId = id;
+          this.ctx.audio.setWorldMood(id);
+          next.enter();
+          this.ctx.onSceneChanged(id, next);
+          const meta = WORLD_META.find((w) => w.id === id);
+          if (id === 'chamber') { this.badge.textContent = 'The Grand Chamber'; this.returnBtn.classList.add('hidden'); this.chamberHint.style.opacity = '1'; }
+          else if (id === 'intro') { this.badge.textContent = 'Mithila'; this.returnBtn.classList.add('hidden'); this.chamberHint.style.opacity = '0'; }
+          else { this.badge.textContent = meta ? meta.title : id; this.returnBtn.classList.remove('hidden'); this.chamberHint.style.opacity = '0'; }
+        } catch (err) {
+          console.error('Scene switch failed:', err);
+          if (this.ctx.toast) this.ctx.toast('Unable to enter realm — try again');
+        } finally {
+          if (!instant) { await new Promise((r) => setTimeout(r, 120)); this.veil.classList.remove('active'); }
+          this.isSwitching = false;
+        }
       }
       update(dt) { if (this.activeScene) this.activeScene.update(dt); }
     }
@@ -3372,7 +3713,13 @@
       setActions(list = []) { const w = document.getElementById('scene-actions'); w.innerHTML = ''; list.forEach((a) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-btn'; b.textContent = a.label; b.addEventListener('click', a.onClick); w.appendChild(b); }); }
       async init() {
         const fill = document.getElementById('loader-fill'), status = document.getElementById('loader-status');
-        if (!window.THREE) { document.getElementById('error-fallback').classList.add('visible'); document.getElementById('loading-screen').classList.add('hidden'); return; }
+        if (!window.THREE) {
+          const em = document.getElementById('error-msg');
+          if (em) em.textContent = '3D engine (Three.js) could not load. Please check your internet connection and tap Reload.';
+          document.getElementById('error-fallback').classList.add('visible');
+          document.getElementById('loading-screen').classList.add('hidden');
+          return;
+        }
         try {
           fill.style.width = '30%'; status.textContent = 'Sculpting the Moon & Shadows';
           this.perf = new MobilePerformanceManager();
@@ -3383,13 +3730,34 @@
           this.matFactory = new MaterialFactory(); this.matFactory.generateEnvironmentMap(this.rendererMgr.renderer);
           fill.style.width = '68%'; status.textContent = 'Lighting the Candles';
           this.audio = new AudioManager(); this.messageManager = new MessageRevealManager(); this.secretLetter = new SecretLetter(this.audio);
-          const shared = { matFactory: this.matFactory, perf: this.perf, cameraDirector: this.cameraDirector, messageManager: this.messageManager, audio: this.audio, secretLetter: this.secretLetter, toast: (m) => this.showToast(m), setActions: (l) => this.setActions(l), enterWorld: (id) => this.sceneManager.switchTo(id), onSceneChanged: (id, obj) => { this.interaction.setTargets(obj.interactables); this.doorLabel.classList.remove('visible'); document.querySelectorAll('.world-nav-item').forEach((b) => b.classList.toggle('active', b.dataset.worldId === id)); } };
+          this.visitedRealms = new Set();
+          const openSealedLetter = () => this.secretLetter.open(null, this.visitedRealms.size);
+          this._openSealedLetter = openSealedLetter;
+          const shared = {
+            matFactory: this.matFactory, perf: this.perf, cameraDirector: this.cameraDirector,
+            messageManager: this.messageManager, audio: this.audio, secretLetter: this.secretLetter,
+            openSealedLetter,
+            toast: (m) => this.showToast(m), setActions: (l) => this.setActions(l),
+            enterWorld: (id) => this.sceneManager.switchTo(id),
+            onSceneChanged: (id, obj) => {
+              if (id !== 'intro' && id !== 'chamber') this.visitedRealms.add(id);
+              this.interaction.setTargets(obj.interactables);
+              this.doorLabel.classList.remove('visible');
+              document.querySelectorAll('.world-nav-item').forEach((b) => b.classList.toggle('active', b.dataset.worldId === id));
+            }
+          };
           this.interaction = new InteractionManager(this.rendererMgr.renderer.domElement, this.camera, this.cameraDirector, (h, p) => { if (this.sceneManager.activeScene) this.sceneManager.activeScene.interact(h, p); }, (hov) => this._handleHover(hov));
           this.sceneManager = new SceneManager(shared); await this.sceneManager.switchTo('intro', true);
           fill.style.width = '100%'; status.textContent = 'Ready'; this._bindUI();
           setTimeout(() => { document.getElementById('loading-screen').classList.add('hidden'); document.getElementById('intro-overlay').classList.add('reveal'); }, 360);
           this.lastTime = performance.now() * 0.001; this._animate();
-        } catch (err) { console.error(err); document.getElementById('loading-screen').classList.add('hidden'); document.getElementById('error-fallback').classList.add('visible'); }
+        } catch (err) {
+          console.error(err);
+          const em = document.getElementById('error-msg');
+          if (em && err && err.message) em.textContent = 'Unable to start 3D WebGL on this browser (' + err.message + '). Try opening this link in Chrome or Safari.';
+          document.getElementById('loading-screen').classList.add('hidden');
+          document.getElementById('error-fallback').classList.add('visible');
+        }
       }
       _handleHover(obj) {
         if (this.sceneManager.activeId !== 'chamber' || !obj || !obj.userData) { this.doorLabel.classList.remove('visible'); document.body.style.cursor = 'default'; return; }
@@ -3408,9 +3776,17 @@
         const nav = document.getElementById('world-nav-list');
         const add = (id, num, lbl) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'world-nav-item'; b.dataset.worldId = id; b.innerHTML = `<span>${lbl}</span><span class="world-nav-num">${num}</span>`; b.addEventListener('click', () => { drawer.classList.remove('open'); this.sceneManager.switchTo(id); }); nav.appendChild(b); };
         add('chamber', 'HUB', 'The Grand Chamber'); WORLD_META.forEach((m, i) => add(m.id, `0${i + 1}`, m.short));
-        const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'world-nav-item'; lb.innerHTML = `<span>Sealed Confession</span><span class="world-nav-num">SEAL</span>`; lb.addEventListener('click', () => { drawer.classList.remove('open'); this.secretLetter.open(); }); nav.appendChild(lb);
+        const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'world-nav-item'; lb.innerHTML = `<span>Sealed Confession</span><span class="world-nav-num">SEAL</span>`; lb.addEventListener('click', () => { drawer.classList.remove('open'); this._openSealedLetter(); }); nav.appendChild(lb);
       }
-      _animate() { requestAnimationFrame(() => this._animate()); const now = performance.now() * 0.001, dt = Math.min(0.05, now - this.lastTime); this.lastTime = now; this.sceneManager.update(dt); this.cameraDirector.update(dt, now); if (this.sceneManager.activeScene) this.rendererMgr.render(this.sceneManager.activeScene.scene, this.camera); }
+      _animate() {
+        requestAnimationFrame(() => this._animate());
+        if (document.hidden) { this.lastTime = performance.now() * 0.001; return; }
+        const now = performance.now() * 0.001, dt = Math.min(0.05, now - this.lastTime);
+        this.lastTime = now;
+        this.sceneManager.update(dt);
+        this.cameraDirector.update(dt, now);
+        if (this.sceneManager.activeScene) this.rendererMgr.render(this.sceneManager.activeScene.scene, this.camera);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => { new ApplicationBootstrap(); });
