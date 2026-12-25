@@ -1334,9 +1334,9 @@
         return tex;
       }
 
-      // Ultra-Realistic Lunar Maria + Crater Relief + Sobel Normal Map (Optimized Bounding-Box Pass)
+      // High-Resolution 1024x512 Lunar Maria + Domain-Warped Highlands + 240 Layered Craters + Sharp Sobel Normal Map
       _buildLunarMaps() {
-        const w = 512, h = 256;
+        const w = 1024, h = 512;
         const nPixels = w * h;
         const elevArr = new Float32Array(nPixels);
         const albArr = new Float32Array(nPixels);
@@ -1345,29 +1345,36 @@
           const v = y / h;
           for (let x = 0; x < w; x++) {
             const u = x / w;
-            const base = fbm(u * 6.5, v * 3.4, 4);
-            const detail = fbm(u * 24.0 + 11.3, v * 12.0 + 5.7, 3);
-            const mariaMask = fbm(u * 3.6 + 2.1, v * 2.1 + 1.4, 3);
-            const maria = Easing.clamp((mariaMask - 0.43) * 3.6, 0, 1);
+            // Domain warping for natural irregular lunar basalt maria
+            const wx = fbm(u * 4.2 + 0.7, v * 2.4 + 1.1, 3) * 0.16;
+            const wy = fbm(u * 4.1 + 5.2, v * 2.5 + 3.4, 3) * 0.12;
+            const base = fbm((u + wx) * 6.8, (v + wy) * 3.6, 5);
+            const detail = fbm(u * 26.0 + 11.3, v * 13.0 + 5.7, 4);
+            const micro = valueNoise(u * 96.0 + 3.1, v * 48.0 + 7.9);
+            const mariaMask = fbm((u + wx * 1.4) * 3.4 + 1.8, (v + wy * 1.2) * 2.1 + 1.1, 4);
+            const maria = Easing.clamp((mariaMask - 0.44) * 4.1, 0, 1);
             const i = y * w + x;
-            elevArr[i] = base * 0.65 + detail * 0.35 - maria * 0.34;
-            albArr[i] = 0.76 + (base - 0.5) * 0.24 + (detail - 0.5) * 0.14 - maria * 0.38;
+            elevArr[i] = base * 0.56 + detail * 0.30 + micro * 0.14 - maria * 0.38;
+            albArr[i] = 0.78 + (base - 0.5) * 0.28 + (detail - 0.5) * 0.18 + (micro - 0.5) * 0.08 - maria * 0.44;
           }
         }
 
-        // Stamp craters ONLY inside their bounding boxes (~95% fewer iterations)
+        // Stamp 240 layered craters (large basins, crisp mid craters, micro-pockmarks & bright ejecta rays)
         const rand = createSeededRand(77);
-        for (let c = 0; c < 85; c++) {
-          const cu = rand(), cv = 0.12 + rand() * 0.76;
-          const r = c < 12 ? 0.032 + rand() * 0.048 : 0.008 + rand() * 0.022;
-          const isRay = c < 5;
-          const maxR = isRay ? r * 5.2 : r * 1.45;
+        for (let c = 0; c < 240; c++) {
+          const cu = rand(), cv = 0.1 + rand() * 0.8;
+          const isBasin = c < 14;
+          const isMid = c >= 14 && c < 90;
+          const r = isBasin ? 0.036 + rand() * 0.052 : (isMid ? 0.011 + rand() * 0.024 : 0.003 + rand() * 0.008);
+          const isRay = c < 6;
+          const maxR = isRay ? r * 5.0 : r * 1.48;
           const latScale = Math.max(0.25, Math.sin(cv * Math.PI));
           const maxDu = Math.min(0.5, maxR / (latScale * 2.0) + 0.004);
           const y0 = Math.max(0, Math.floor((cv - maxR) * h));
           const y1 = Math.min(h - 1, Math.ceil((cv + maxR) * h));
           const spanX = Math.ceil(maxDu * w);
           const cx = Math.floor(cu * w);
+          const depthScale = isBasin ? 0.34 : (isMid ? 0.28 : 0.18);
 
           for (let y = y0; y <= y1; y++) {
             const v = y / h;
@@ -1381,21 +1388,30 @@
               const dx = du * lScale * 2.0;
               const dist = Math.sqrt(dx * dx + dy * dy);
               const i = rowOff + x;
-              if (dist < r * 1.45) {
+              if (dist < r * 1.48) {
                 const nd = dist / r;
                 if (nd < 0.78) {
-                  elevArr[i] -= (1 - nd / 0.78) * 0.28;
-                  albArr[i] -= (1 - nd / 0.78) * 0.08;
-                } else if (nd < 1.15) {
-                  const rim = Math.sin(((nd - 0.78) / 0.37) * Math.PI);
-                  elevArr[i] += rim * 0.2;
-                  albArr[i] += rim * 0.12;
+                  const bowl = Math.pow(1 - nd / 0.78, 1.35);
+                  elevArr[i] -= bowl * depthScale;
+                  albArr[i] -= bowl * 0.11;
+                  // Central peak inside large impact basins
+                  if (isBasin && nd < 0.18) {
+                    elevArr[i] += (1 - nd / 0.18) * 0.16;
+                  }
+                } else if (nd < 1.18) {
+                  const rim = Math.sin(((nd - 0.78) / 0.40) * Math.PI);
+                  elevArr[i] += rim * (isBasin ? 0.24 : 0.22);
+                  albArr[i] += rim * (isRay ? 0.20 : 0.13);
+                } else {
+                  const ejecta = 1 - (nd - 1.18) / 0.30;
+                  albArr[i] += ejecta * 0.04;
                 }
               }
-              if (isRay && dist < r * 5.2 && dist > r * 0.85) {
+              if (isRay && dist < r * 5.0 && dist > r * 0.85) {
                 const ang = Math.atan2(dy, dx);
-                const streak = Math.pow(Math.abs(Math.sin(ang * 9.0 + c)), 6.0);
-                albArr[i] += streak * (1 - dist / (r * 5.2)) * 0.18;
+                const streak = Math.pow(Math.abs(Math.sin(ang * 11.0 + c * 1.7)), 7.5);
+                const fade = Math.pow(1 - dist / (r * 5.0), 1.4);
+                albArr[i] += streak * fade * 0.22;
               }
             }
           }
@@ -1411,10 +1427,10 @@
 
         for (let i = 0; i < nPixels; i++) {
           const idx = i * 4;
-          const av = Math.floor(Easing.clamp(albArr[i], 0.16, 0.98) * 255);
+          const av = Math.floor(Easing.clamp(albArr[i], 0.12, 0.96) * 255);
           albImg.data[idx] = Math.min(255, av + 4);
           albImg.data[idx + 1] = av;
-          albImg.data[idx + 2] = Math.max(0, av - 5);
+          albImg.data[idx + 2] = Math.max(0, av - 6);
           albImg.data[idx + 3] = 255;
 
           const hv = Math.floor(Easing.clamp(elevArr[i], 0, 1) * 255);
@@ -1424,9 +1440,15 @@
         hctx.putImageData(hgtImg, 0, 0);
 
         this.textures.moonAlbedo = new THREE.CanvasTexture(albCanvas);
+        this.textures.moonAlbedo.wrapS = THREE.RepeatWrapping;
+        this.textures.moonAlbedo.wrapT = THREE.ClampToEdgeWrapping;
+        this.textures.moonAlbedo.anisotropy = 4;
         this.textures.moonAlbedo.encoding = THREE.sRGBEncoding;
         this.textures.moonAlbedo.userData = this.textures.moonAlbedo.userData || {}; this.textures.moonAlbedo.userData.shared = true;
-        this.textures.moonNormal = this._heightCanvasToNormalTex(hgtCanvas, 3.8, [1, 1]);
+
+        this.textures.moonNormal = this._heightCanvasToNormalTex(hgtCanvas, 5.4, [1, 1]);
+        this.textures.moonNormal.wrapT = THREE.ClampToEdgeWrapping;
+        this.textures.moonNormal.anisotropy = 4;
         this.textures.moonNormal.userData = this.textures.moonNormal.userData || {}; this.textures.moonNormal.userData.shared = true;
       }
 
@@ -1621,8 +1643,8 @@
         this.materials.carpet = this._tagShared(new THREE.MeshStandardMaterial({ map: this.textures.carpet, roughness: 0.92, metalness: 0.02 }));
       }
 
-      // Ultra-Realistic GLSL Moon with Oren-Nayar Regolith, Terminator Shadow, Earthshine & Drifting Cloud Wisps
-      createUltraMoon(radius = 3.6, position = [0, 10, -30], sunDir = [0.76, 0.24, 0.62]) {
+      // Ultra-Realistic GLSL Moon with Sharp Crater Terminator, Earthshine, Hollow Limb Corona & Billboarded Wisps
+      createUltraMoon(radius = 3.6, position = [0, 10, -30], sunDir = [0.86, 0.20, 0.38]) {
         const group = new THREE.Group();
         group.position.set(position[0], position[1], position[2]);
 
@@ -1631,7 +1653,7 @@
             tAlbedo: { value: this.textures.moonAlbedo },
             tNormal: { value: this.textures.moonNormal },
             uSunDir: { value: new THREE.Vector3(...sunDir).normalize() },
-            uEarthshine: { value: new THREE.Color(0x0c1b36) }
+            uEarthshine: { value: new THREE.Color(0x09152b) }
           },
           vertexShader: `
             varying vec2 vUv;
@@ -1656,20 +1678,20 @@
 
             void main() {
               vec3 n = normalize(vNormalW);
-              // Proper orthonormal tangent-space basis (TBN) so crater rims shade accurately from every angle
               vec3 refUp = abs(n.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
               vec3 T = normalize(cross(refUp, n));
               vec3 B = normalize(cross(n, T));
               vec3 bump = texture2D(tNormal, vUv).rgb * 2.0 - 1.0;
-              bump.xy *= 0.65;
+              bump.xy *= 1.15;
               vec3 pertN = normalize(mat3(T, B, n) * bump);
               vec3 V = normalize(cameraPosition - vPosW);
               vec3 L = normalize(uSunDir);
 
-              // Oren-Nayar dusty regolith matte shading (no plastic shine)
+              // Oren-Nayar dusty regolith matte shading for crisp crater depth
               float NdotL = dot(pertN, L);
+              float macroNdotL = dot(n, L);
               float NdotV = max(dot(pertN, V), 0.001);
-              float sigma2 = 0.85;
+              float sigma2 = 0.9;
               float A = 1.0 - 0.5 * sigma2 / (sigma2 + 0.33);
               float B = 0.45 * sigma2 / (sigma2 + 0.09);
               float angleVN = acos(clamp(NdotV, 0.0, 1.0));
@@ -1679,31 +1701,61 @@
               float oren = max(NdotL, 0.0) * (A + B * max(0.0, cos(angleVN - angleLN)) * sin(alpha) * tan(beta));
 
               vec3 albedo = texture2D(tAlbedo, vUv).rgb;
-              // Terminator softness + faint blue earthshine on shadowed crescent
-              float lit = smoothstep(-0.08, 0.14, NdotL);
-              vec3 sunCol = vec3(1.16, 1.12, 1.06);
-              vec3 col = albedo * sunCol * (oren * 1.18) * lit;
-              col += albedo * uEarthshine * (1.0 - lit) * 0.9;
+              // Crisp micro-shadowing along the lunar terminator + subtle blue earthshine on the dark side
+              float terminator = smoothstep(-0.04, 0.16, macroNdotL);
+              float craterShadow = smoothstep(-0.06, 0.12, NdotL);
+              float lit = terminator * mix(0.28, 1.0, craterShadow);
 
-              // Subtle silver atmospheric Fresnel limb glow
-              float rim = pow(1.0 - max(dot(n, V), 0.0), 3.6);
-              col += vec3(0.76, 0.86, 1.0) * rim * (0.25 + 0.75 * lit) * 0.65;
+              vec3 sunCol = vec3(1.02, 0.99, 0.94);
+              // Keep peak values balanced so craters stay sharp instead of blowing out in bloom
+              vec3 col = albedo * sunCol * (oren * 1.04) * lit;
+              col += albedo * uEarthshine * (1.0 - terminator) * 1.05;
+
+              // Subtle silver Fresnel limb edge strictly on the sunlit side
+              float rim = pow(1.0 - max(dot(n, V), 0.0), 5.0);
+              col += vec3(0.72, 0.84, 1.0) * rim * terminator * 0.28;
 
               gl_FragColor = vec4(col, 1.0);
             }
           `
         });
 
-        const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 56, 42), moonMat);
-        moonMesh.rotation.y = 1.85;
+        const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 72, 54), moonMat);
+        moonMesh.rotation.y = 1.95;
         group.add(moonMesh);
 
-        // Multi-layer Atmospheric Corona Halo
-        const haloOuter = this.createGlowSprite(0x8db2f0, radius * 5.2, 0.24);
-        const haloInner = this.createGlowSprite(0xdbe8ff, radius * 3.1, 0.34);
-        group.add(haloOuter, haloInner);
+        // Billboard container so corona & cirrus clouds always face the camera cleanly
+        const billboardGroup = new THREE.Group();
+        group.add(billboardGroup);
 
-        // Drifting Translucent Night Cloud Veil passing in front of the Moon
+        // Hollow outer atmospheric corona (0.0 inside the moon's disc so craters & dark side NEVER wash out)
+        const coronaMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uInner: { value: 0.24 },
+            uColor: { value: new THREE.Color(0x95b8f0) }
+          },
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            uniform float uInner;
+            uniform vec3 uColor;
+            varying vec2 vUv;
+            void main() {
+              float d = length(vUv - 0.5) * 2.0;
+              // Fade in tightly right outside the moon edge, then decay smoothly outward
+              float outer = exp(-max(0.0, d - uInner) * 4.6) * smoothstep(uInner - 0.03, uInner + 0.025, d);
+              float edgeCut = smoothstep(1.0, 0.72, d);
+              gl_FragColor = vec4(uColor, outer * edgeCut * 0.36);
+            }
+          `
+        });
+        const coronaPlane = new THREE.Mesh(new THREE.PlaneGeometry(radius * 8.2, radius * 8.2), coronaMat);
+        coronaPlane.position.z = -radius * 0.15;
+        billboardGroup.add(coronaPlane);
+
+        // Subtle wispy cirrus cloud veil drifting softly across the sky
         const cloudMat = new THREE.ShaderMaterial({
           transparent: true,
           depthWrite: false,
@@ -1724,20 +1776,20 @@
               return v;
             }
             void main() {
-              vec2 p = vUv * vec2(4.2, 2.4) + vec2(uTime * 0.032, 0.0);
+              vec2 p = vUv * vec2(4.6, 2.2) + vec2(uTime * 0.022, 0.0);
               float n = fbm(p);
-              float edge = smoothstep(0.52, 0.14, length(vUv - 0.5) * 1.15);
-              float cloud = smoothstep(0.46, 0.82, n) * edge;
-              vec3 col = mix(vec3(0.08, 0.11, 0.18), vec3(0.75, 0.84, 0.96), smoothstep(0.35, 0.85, 1.0 - length(vUv - 0.5) * 1.6));
-              gl_FragColor = vec4(col, cloud * 0.44);
+              float edge = smoothstep(0.5, 0.14, length(vUv - 0.5) * 1.12);
+              float cloud = smoothstep(0.54, 0.86, n) * edge;
+              vec3 col = mix(vec3(0.06, 0.09, 0.15), vec3(0.68, 0.78, 0.92), smoothstep(0.35, 0.85, 1.0 - length(vUv - 0.5) * 1.7));
+              gl_FragColor = vec4(col, cloud * 0.22);
             }
           `
         });
-        const cloudPlane = new THREE.Mesh(new THREE.PlaneGeometry(radius * 4.4, radius * 2.8), cloudMat);
-        cloudPlane.position.z = radius + 0.8;
-        group.add(cloudPlane);
+        const cloudPlane = new THREE.Mesh(new THREE.PlaneGeometry(radius * 4.6, radius * 2.8), cloudMat);
+        cloudPlane.position.z = radius + 0.65;
+        billboardGroup.add(cloudPlane);
 
-        group.userData = { cloudMat, moonMesh };
+        group.userData = { cloudMat, moonMesh, billboardGroup };
         return group;
       }
 
@@ -1762,14 +1814,19 @@
               float band = exp(-pow((vDir.x * 0.65 + vDir.y * 0.45 - 0.15) * 3.8, 2.0));
               col += vec3(0.045, 0.055, 0.105) * band * 0.65;
 
-              // Crisp twinkling stars
-              vec3 cell = floor(vDir * 190.0);
+              // Crisp circular twinkling stars (no blocky cells)
+              vec3 gridPos = vDir * 175.0;
+              vec3 cell = floor(gridPos);
+              vec3 local = fract(gridPos) - 0.5;
               float r = hash3(cell);
-              if (r > 0.992) {
-                float tw = 0.62 + 0.38 * sin(uTime * (2.2 + fract(r * 47.0) * 3.0) + r * 99.0);
-                float bright = smoothstep(0.992, 0.9995, r) * tw;
-                vec3 sCol = r > 0.997 ? vec3(1.0, 0.88, 0.74) : vec3(0.84, 0.91, 1.0);
-                col += sCol * bright * 1.45;
+              if (r > 0.986) {
+                vec3 jitter = vec3(hash3(cell + 1.3), hash3(cell + 2.7), hash3(cell + 4.1)) - 0.5;
+                float d = length(local - jitter * 0.55);
+                float starShape = smoothstep(0.26, 0.03, d);
+                float tw = 0.66 + 0.34 * sin(uTime * (1.8 + fract(r * 47.0) * 2.8) + r * 99.0);
+                float mag = smoothstep(0.986, 0.999, r);
+                vec3 sCol = r > 0.996 ? vec3(1.0, 0.90, 0.76) : vec3(0.84, 0.91, 1.0);
+                col += sCol * starShape * (0.28 + mag * 1.15) * tw;
               }
               gl_FragColor = vec4(col, 1.0);
             }
@@ -2777,7 +2834,12 @@
         this.elapsed += dt;
         if (this.particles) this.particles.update(dt, this.elapsed);
         if (this.skyDome && this.skyDome.userData.skyMat) this.skyDome.userData.skyMat.uniforms.uTime.value = this.elapsed;
-        if (this.moonObj && this.moonObj.userData.cloudMat) this.moonObj.userData.cloudMat.uniforms.uTime.value = this.elapsed;
+        if (this.moonObj) {
+          if (this.moonObj.userData.cloudMat) this.moonObj.userData.cloudMat.uniforms.uTime.value = this.elapsed;
+          if (this.moonObj.userData.billboardGroup && this.ctx.cameraDirector) {
+            this.moonObj.userData.billboardGroup.lookAt(this.ctx.cameraDirector.camera.position);
+          }
+        }
         for (const c of this.candles) {
           if (!c.userData.lit) continue;
           const f = 0.88 + Math.sin(this.elapsed * 7.5 + c.userData.phase) * 0.09 + Math.sin(this.elapsed * 13.4 + c.userData.phase) * 0.05;
@@ -2805,7 +2867,7 @@
         const doorLight = new THREE.PointLight(0xffb56b, 3.2, 26, 1.5); doorLight.position.set(0, 3.4, -3.5); this.scene.add(doorLight);
 
         this.skyDome = mf.createSkyDome(68); this.scene.add(this.skyDome);
-        this.moonObj = mf.createUltraMoon(4.2, [-14, 18.5, -48], [0.74, 0.25, 0.64]); this.scene.add(this.moonObj);
+        this.moonObj = mf.createUltraMoon(5.0, [-13.5, 28.0, -48], [0.85, 0.20, 0.38]); this.scene.add(this.moonObj);
 
         const ground = new THREE.Mesh(new THREE.PlaneGeometry(88, 88), mf.materials.obsidian);
         ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; this.scene.add(ground);
@@ -2843,12 +2905,12 @@
           const lamp = mf.createGlowSprite(0xffc97a, 1.9, 0.65); lamp.position.set(s * 3.1, 4.15, 7.5); this.scene.add(lamp);
         });
       }
-      enter() { this.elapsed = 0; this.ctx.cameraDirector.dragEnabled = false; this.ctx.cameraDirector.orbitMode = 'intro'; this.ctx.cameraDirector.setImmediate([0, 3.3, 23], [0, 4.4, -10]); }
+      enter() { this.elapsed = 0; this.ctx.cameraDirector.dragEnabled = false; this.ctx.cameraDirector.orbitMode = 'intro'; this.ctx.cameraDirector.setImmediate([0, 3.3, 23], [0, 5.4, -10]); }
       update(dt) {
         super.update(dt);
         const p = Easing.clamp(this.elapsed / 12, 0, 1);
-        this.ctx.cameraDirector.camera.position.set(Math.sin(this.elapsed * 0.25) * 0.45, Easing.lerp(3.3, 2.8, Easing.easeOutQuint(p)), Easing.lerp(23, 8.8, Easing.easeOutQuint(p)));
-        this.ctx.cameraDirector.camera.lookAt(0, 4.2, -10);
+        this.ctx.cameraDirector.camera.position.set(Math.sin(this.elapsed * 0.25) * 0.45, Easing.lerp(3.3, 2.9, Easing.easeOutQuint(p)), Easing.lerp(23, 13.8, Easing.easeOutQuint(p)));
+        this.ctx.cameraDirector.camera.lookAt(0, Easing.lerp(5.4, 5.6, Easing.easeOutQuint(p)), -10);
       }
     }
 
@@ -3141,7 +3203,7 @@
         const fl = new THREE.PointLight(0xd9e8e2, 1.8, 15, 1.5); fl.position.set(0, 2.2, -2.5); this.scene.add(fl);
 
         this.skyDome = mf.createSkyDome(54); this.scene.add(this.skyDome);
-        this.moonObj = mf.createUltraMoon(3.2, [0, 13, -34], [0.72, 0.28, 0.65]); this.scene.add(this.moonObj);
+        this.moonObj = mf.createUltraMoon(4.0, [0, 12.6, -34], [0.84, 0.22, 0.40]); this.scene.add(this.moonObj);
 
         const lawn = new THREE.Mesh(new THREE.CircleGeometry(28, 36), new THREE.MeshStandardMaterial({ color: 0x091b14, roughness: 0.94 }));
         lawn.rotation.x = -Math.PI / 2; lawn.receiveShadow = true; this.scene.add(lawn);
@@ -3361,7 +3423,7 @@
 
         this.skyDome = mf.createSkyDome(62); this.scene.add(this.skyDome);
         // Hero Ultra-Realistic 3D Moon with Drifting Clouds & Terminated Crater Shadow
-        this.moonObj = mf.createUltraMoon(4.5, [0, 10.6, -32], [0.76, 0.22, 0.62]); this.scene.add(this.moonObj);
+        this.moonObj = mf.createUltraMoon(5.4, [0, 11.4, -32], [0.86, 0.18, 0.36]); this.scene.add(this.moonObj);
 
         this.waterMat = mf.createWaterMaterial({ deepColor: 0x020714, shallowColor: 0x0d213d, skyColor: 0xcbe0ff, glowColor: 0xeaf2ff, opacity: 0.94, moonPillar: true });
         this.pool = new THREE.Mesh(new THREE.PlaneGeometry(44, 44, 48, 48), this.waterMat);
@@ -3443,7 +3505,7 @@
         this.tableLight = new THREE.PointLight(0xffbe74, 2.4, 13, 1.45); this.tableLight.position.set(0, 1.95, -0.5); this.scene.add(this.tableLight);
 
         this.skyDome = mf.createSkyDome(66); this.scene.add(this.skyDome);
-        this.moonObj = mf.createUltraMoon(3.0, [14, 13.5, -46], [0.74, 0.25, 0.64]); this.scene.add(this.moonObj);
+        this.moonObj = mf.createUltraMoon(4.0, [15, 14.0, -46], [0.86, 0.20, 0.38]); this.scene.add(this.moonObj);
 
         const terrace = SculptedBuilder.roundedBox(12.2, 0.42, 10.2, 0.08, 2, mf.materials.obsidian); terrace.position.set(0, -0.21, 0); terrace.receiveShadow = true; this.scene.add(terrace);
         const rail = new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.0, 0.06), mf.materials.glass); rail.position.set(0, 0.5, -4.9);
@@ -3575,7 +3637,7 @@
         this.extractMat = new THREE.ShaderMaterial({
           uniforms: { tDiffuse: { value: this.rtMain.texture } },
           vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-          fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(0.299,0.587,0.114)); gl_FragColor=vec4(c*smoothstep(0.48,1.0,l),1.0); }`
+          fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(0.299,0.587,0.114)); gl_FragColor=vec4(c*smoothstep(0.76,1.0,l),1.0); }`
         });
         this.blurMat = new THREE.ShaderMaterial({
           uniforms: { tDiffuse: { value: null }, uDir: { value: new THREE.Vector2(1, 0) }, uRes: { value: new THREE.Vector2(bw, bh) } },
@@ -3600,7 +3662,7 @@
             uniform sampler2D tDiffuse, tBloom; uniform float uTime; uniform vec2 uRes; varying vec2 vUv;
             float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
             void main() {
-              vec3 col = texture2D(tDiffuse, vUv).rgb + texture2D(tBloom, vUv).rgb * 0.56;
+              vec3 col = texture2D(tDiffuse, vUv).rgb + texture2D(tBloom, vUv).rgb * 0.38;
               col = mix(col, col * vec3(1.06, 0.99, 0.95), smoothstep(0.2, 0.9, dot(col, vec3(0.333))));
               // Vignette handled once via CSS #vignette to avoid double-darkening
               col = clamp(col + (hash(vUv * uRes + fract(uTime) * 100.0) - 0.5) * 0.02, 0.0, 1.0);
